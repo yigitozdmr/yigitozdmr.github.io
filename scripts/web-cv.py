@@ -1,6 +1,7 @@
 """Make the public version of the CV: no phone number, no references section.
 
 Usage: python scripts/web-cv.py <original.pdf>      (needs: pip install pymupdf, Carlito font)
+The language, and so the output file, follows from the heading of the references section.
 
 The original has contact details of Yiğit and of his references. Keep it out of this public repo.
 """
@@ -10,11 +11,15 @@ from pathlib import Path
 
 import pymupdf
 
-OUT = Path(__file__).parent.parent / "public/cv/Yigit-Ozdemir-CV-TR.pdf"
+CV_DIR = Path(__file__).parent.parent / "public/cv"
+REFERENCES = {"TR": "REFERANSLAR", "EN": "REFERENCES"}
 CARLITO = "/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf"
 PHONE = re.compile(r"\+?\s?90[\s\d()-]{9,}|\b0?5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b")
 
 doc = pymupdf.open(sys.argv[1])
+full_text = "".join(p.get_text() for p in doc)
+lang, heading = next((l, h) for l, h in REFERENCES.items() if h in full_text)
+out = CV_DIR / f"Yigit-Ozdemir-CV-{lang}.pdf"
 
 # 1. Contact line in the header: redact it whole, write it back without the phone number.
 page = doc[0]
@@ -33,17 +38,17 @@ page.insert_text(span["origin"], public, fontsize=span["size"], fontfile=CARLITO
 
 # 2. References: remove from the heading to the end of the page.
 for page in doc:
-    for hit in page.search_for("REFERANSLAR"):
+    for hit in page.search_for(heading):
         page.add_redact_annot(pymupdf.Rect(0, hit.y0 - 2, page.rect.width, page.rect.height))
         page.apply_redactions(graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED)
 
 doc.set_metadata({"title": doc.metadata["title"], "author": doc.metadata["author"]})
-OUT.parent.mkdir(parents=True, exist_ok=True)
+out.parent.mkdir(parents=True, exist_ok=True)
 doc.subset_fonts()
-doc.save(OUT, garbage=4, deflate=True)
+doc.save(out, garbage=4, deflate=True)
 
-left = "".join(p.get_text() for p in pymupdf.open(OUT))
-if PHONE.search(left) or "REFERANS" in left or left.count("@") != 1:
-    OUT.unlink()
+left = "".join(p.get_text() for p in pymupdf.open(out))
+if PHONE.search(left) or heading in left or left.count("@") != 1:
+    out.unlink()
     sys.exit("Personal contact details are still in the output; file removed.")
-print(OUT)
+print(out)

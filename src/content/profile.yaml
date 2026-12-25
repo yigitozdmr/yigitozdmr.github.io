@@ -12,7 +12,7 @@ lead:
   en: >-
     I build systems with a lot of business rules, using Java/Spring Boot, React and Python.
     I graduate in Software Engineering in January 2027 and I am looking for a junior software role.
-    I am particularly interested in the defence industry.
+    I am particularly interested in the defense industry.
 description:
   tr: >-
     Ankara’da yaşayan full stack ve yapay zekâ geliştiricisi Yiğit Özdemir’in portfolyosu.
@@ -25,7 +25,7 @@ evidence:
   - title: { tr: HAVELSAN SUIT 2026–2027, en: HAVELSAN SUIT 2026–2027 }
     detail:
       tr: Bitirme projem olan karar destek sistemi programa kabul edildi.
-      en: My graduation project, a decision support system, was accepted to the programme.
+      en: My graduation project, a decision support system, was accepted to the program.
     href: { tr: /projeler/karar-destek-sistemi/, en: /en/projects/decision-support-system/ }
   - title: { tr: Hackathonda robotik birinciliği, en: Hackathon win in robotics }
     detail:
@@ -45,7 +45,7 @@ evidence:
   - title: { tr: Bir dönem erken mezuniyet, en: Graduating a semester early }
     detail:
       tr: Dört yıllık programı, hazırlık hariç, 3,5 yılda tamamlıyorum.
-      en: Finishing the four-year programme in 3.5 years, prep year excluded.
+      en: Finishing the four-year program in 3.5 years, prep year excluded.
     href: { tr: "#egitim", en: "#education" }
 
 skills:
@@ -75,7 +75,7 @@ education:
     period: { tr: "2022 – Ocak 2027 (beklenen)", en: "2022 – January 2027 (expected)" }
     detail:
       tr: GNO 3,15 / 4,00. Dört yıllık programı, hazırlık hariç, 3,5 yılda tamamlayarak bir dönem erken mezun oluyorum.
-      en: GPA 3.15 / 4.00. I finish the four-year programme in 3.5 years, prep year excluded, one semester early.
+      en: GPA 3.15 / 4.00. I finish the four-year program in 3.5 years, prep year excluded, one semester early.
   - title: { tr: "HSD Huawei Student Developer, Core Team üyesi", en: "HSD Huawei Student Developer, core team member" }
     period: 2025 – 2026
     detail:
@@ -85,10 +85,10 @@ education:
     detail:
       tr: İleri Seviye Python ile Veri Analizi (64 saat), Python Programlama, STM32 ile Gömülü Yazılım Geliştirme.
       en: Advanced Data Analysis with Python (64 hours), Python Programming, Embedded Software Development with STM32.
-  - title: { tr: "İngilizce, B2", en: "English, B2" }
+  - title: { tr: "İngilizce, B2", en: "English B2, Turkish native" }
     detail:
       tr: Lisans programımın dili İngilizce.
-      en: My degree programme is taught in English.
+      en: My degree program is taught in English.
 
 contact:
   tr: Junior bir yazılım rolü için arıyorsanız ya da projelerimden birini konuşmak isterseniz yazın.

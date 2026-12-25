@@ -85,10 +85,10 @@ en:
   slug: decision-support-system
   title: Decision Support System for Workplace Training
   officialTitle: Predictive and Explainable Decision Support System for Workplace Training
-  highlights: [HAVELSAN SUIT 2026–2027 programme, "University research project, BAP202602", Graduation project]
+  highlights: [HAVELSAN SUIT 2026–2027 program, "University research project, BAP202602", Graduation project]
   summary: >-
     A web platform that takes the university’s workplace training process online for four user roles, and a decision
-    support module built on top of it. The module analyses survey data with statistics and machine learning and explains
+    support module built on top of it. The module analyzes survey data with statistics and machine learning and explains
     the results with SHAP.
   facts:
     - { label: Period, value: "April 2026 – ongoing" }
@@ -135,5 +135,5 @@ en:
         text: >-
           I merged five separate Turkish/English dictionaries into one source. A test fails when any text is left untranslated.
     result:
-      - The project was accepted to the HAVELSAN SUIT 2026–2027 programme.
+      - The project was accepted to the HAVELSAN SUIT 2026–2027 program.
       - The platform is in production, and work on the decision support module continues.
