@@ -1,4 +1,4 @@
-order: 3
+order: 2
 size: feature
 tech: [ROS 2 Humble, Python, OpenCV, Cartographer, Nav2, Gazebo]
 flow:

@@ -1,4 +1,4 @@
-order: 6
+order: 4
 size: row
 tech: [Python, Flask, JWT, bcrypt, SQLite]
 repo: https://github.com/yigitozdmr/secure-flask-api
