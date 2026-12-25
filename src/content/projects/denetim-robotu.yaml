@@ -45,7 +45,7 @@ tr:
       - İlk sürümüyle üniversite hackathonunda robotik kategorisinde ekip olarak birinci olduk.
 en:
   slug: autonomous-inspection-robot
-  title: Autonomous Industrial Inspection Robot
+  title: Industrial Autonomous Inspection Robot
   highlights: [TÜBİTAK 2209-A grant, Hackathon robotics category winner]
   summary: >-
     An autonomous mobile robot that maps a facility, plans its own route and looks for leaks with computer vision.
@@ -72,5 +72,5 @@ en:
       - title: Computer vision
         text: I develop the leak detection scenario with OpenCV and Gazebo.
     result:
-      - The project is supported by the TÜBİTAK 2209-A programme.
+      - The project is supported by the TÜBİTAK 2209-A program.
       - Its first version won the robotics category at a university hackathon, as a team.

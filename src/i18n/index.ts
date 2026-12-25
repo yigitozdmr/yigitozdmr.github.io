@@ -8,8 +8,7 @@ export const homePath = (lang: Lang) => (lang === 'tr' ? '/' : '/en/');
 export const projectPath = (lang: Lang, slug: string) =>
   lang === 'tr' ? `/projeler/${slug}/` : `/en/projects/${slug}/`;
 
-/** The Turkish CV is the only version Yiğit has supplied, so both languages link to it. */
-export const cvPath = '/cv/Yigit-Ozdemir-CV-TR.pdf';
+export const cvPath = (lang: Lang) => `/cv/Yigit-Ozdemir-CV-${lang.toUpperCase()}.pdf`;
 
 const tr = {
   locale: 'tr_TR',
@@ -20,7 +19,6 @@ const tr = {
   switchLang: 'English',
   theme: 'Açık veya koyu temaya geç',
   cv: 'CV indir',
-  cvNote: 'PDF, Türkçe',
   email: 'E-posta gönder',
   plotTitle: 'Neden görüşmeliyiz?',
   plotBase: 'Başlangıç: yığındaki bir CV',
@@ -55,7 +53,6 @@ const en: typeof tr = {
   switchLang: 'Türkçe',
   theme: 'Switch between light and dark theme',
   cv: 'Download CV',
-  cvNote: 'PDF, in Turkish',
   email: 'Send an email',
   plotTitle: 'Why should we talk?',
   plotBase: 'Start: one CV in the pile',

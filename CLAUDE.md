@@ -9,7 +9,7 @@ Yiğit Özdemir'in portfolyosu. Hedef okur: junior yazılım pozisyonu için bak
 | --- | --- |
 | `npm run dev` | Yerel sunucu, http://localhost:4321 |
 | `npm run check` | Tip kontrolü, build ve `scripts/verify-dist.mjs`. CI da bunu çalıştırır |
-| `python scripts/web-cv.py <orijinal.pdf>` | CV'nin web sürümünü üretir (telefon ve referanslar çıkarılır) |
+| `python scripts/web-cv.py <orijinal.pdf>` | CV'nin web sürümünü üretir (telefon ve referanslar çıkarılır). Türkçe ve İngilizce CV için ayrı ayrı çalıştır |
 
 Her değişiklikten sonra: `npm run check`, ardından sayfayı 390 px ve 1440 px genişlikte, açık ve koyu temada ekran
 görüntüsüyle kontrol et. Sonra PR aç, CI geçince merge et. `main`'e giren her commit `.github/workflows/site.yml` ile yayınlanır.
