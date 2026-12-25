@@ -1,0 +1,105 @@
+---
+/** GET /users of secure-flask-api, an admin-only route, with the answers its decorators give. */
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = ui[lang].token;
+const results = [
+  { status: 401, message: 'Authentication token required', checks: [false] },
+  { status: 403, message: 'Admin privileges required', checks: [true, true, false] },
+  { status: 200, message: '', checks: [true, true, true] },
+  { status: 401, message: 'Token has been revoked', checks: [true, false] },
+];
+const first = 2;
+const outcome = (value: boolean | undefined) => (value === undefined ? s.skip : value ? s.pass : s.fail);
+---
+
+<fieldset class="demo">
+  <legend>{s.title}</legend>
+  <p>{s.request} <code>GET /users</code></p>
+  <div class="choices" data-token>
+    {
+      s.options.map((option, i) => (
+        <label>
+          <input type="radio" name="token" value={i} checked={i === first} data-ok={results[i].status === 200 ? '' : undefined} />
+          {option}
+        </label>
+      ))
+    }
+  </div>
+  <div aria-live="polite">
+    {
+      results.map((result, i) => (
+        <div class="result" hidden={i !== first} data-result>
+          <strong class:list={{ ok: result.status === 200 }}>{result.status}</strong>
+          <p>{result.message ? <q lang="en">{result.message}</q> : s.ok}</p>
+          <ul>
+            {s.checks.map((check, k) => (
+              <li class:list={{ pass: result.checks[k], fail: result.checks[k] === false }}>
+                {check} <b>{outcome(result.checks[k])}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="note">{s.note}</p>
+</fieldset>
+
+<script>
+  import { state, touch } from '../world/state';
+
+  document.querySelector('[data-token]')?.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    state.gateOpen = 'ok' in input.dataset;
+    document.querySelectorAll<HTMLElement>('[data-result]').forEach((result, i) => (result.hidden = i !== Number(input.value)));
+    touch();
+  });
+</script>
+
+<style>
+  code {
+    font: inherit;
+    font-weight: 740;
+  }
+  .result:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.4rem 1.2rem;
+    align-items: center;
+  }
+  strong {
+    color: #ff8272;
+    font-size: 2.6rem;
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 1.1;
+  }
+  strong.ok {
+    color: #4fe0a4;
+  }
+  :global([data-theme='light']) strong {
+    color: #c02a18;
+  }
+  :global([data-theme='light']) strong.ok {
+    color: #0a7a50;
+  }
+  ul {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.5rem;
+    font-size: 0.96rem;
+  }
+  li {
+    color: var(--soft);
+  }
+  li.pass b,
+  li.fail b {
+    color: var(--ink);
+  }
+</style>

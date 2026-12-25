@@ -1,9 +1,11 @@
 /**
  * Checks the built site: every internal link and anchor resolves, every page has its SEO tags
- * and language pair, and no phone number has slipped into the public pages.
+ * and language pair, every scene named on a page exists in the 3D world, and no phone number
+ * has slipped into the public pages.
  */
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isScene } from '../src/world/route.ts';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const site = 'https://yigitozdmr.github.io';
@@ -33,6 +35,10 @@ for (const [path, html] of pages) {
       const pair = html.match(new RegExp(`hreflang="${lang}" href="${site}([^"]+)"`))?.[1];
       if (!pages.has(pair)) fail(`${lang} version is missing: ${pair}`);
     }
+  }
+
+  for (const [, names] of html.matchAll(/data-scene="([^"]+)"/g)) {
+    for (const name of names.split(' ')) if (!isScene(name)) fail(`unknown scene ${name}`);
   }
 
   const urls = [...html.matchAll(/(?:href|src|content)="([^"]+)"/g)].map((match) => match[1].replace(site, ''));

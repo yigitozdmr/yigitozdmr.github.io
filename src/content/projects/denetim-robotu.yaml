@@ -1,5 +1,8 @@
 order: 2
-size: feature
+scene: facility
+sceneNote:
+  tr: Duvarlar temsilî değil. Ekibin robotunun Gazebo simülasyonunda çıkardığı haritadan üretildi.
+  en: These walls are real data, built from the map our team’s robot made in the Gazebo simulation.
 tech: [ROS 2 Humble, Python, OpenCV, Cartographer, Nav2, Gazebo]
 flow:
   - steps:

@@ -1,0 +1,184 @@
+---
+/** Shown while the visitor drives the robot. The page itself is hidden and inert during that time. */
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Scene name → the section it belongs to. */
+  places: Record<string, { title: string; href: string }>;
+}
+const { lang, places } = Astro.props;
+const s = ui[lang].drive;
+---
+
+<div class="hud" data-hud hidden role="region" aria-label={s.title} data-places={JSON.stringify(places)} data-done={s.done}>
+  <div class="top">
+    <p class="help"><span class="keys">{s.keys}</span><span class="touch">{s.touch}</span></p>
+    <button class="button primary" type="button" data-drive-stop>{s.exit}</button>
+  </div>
+  <p class="near" data-near hidden>{s.near} <b></b> <a href="#">{s.open}</a></p>
+  <dl>
+    <div><dt>{s.leaks}</dt><dd data-found>0 / 3</dd></div>
+    <div><dt>{s.map}</dt><dd data-explored>%0</dd></div>
+  </dl>
+  <p class="visually-hidden" aria-live="polite" data-news></p>
+  <div class="pad" data-pad aria-hidden="true"><i></i></div>
+</div>
+
+<script>
+  import { state, touch } from '../world/state';
+
+  const root = document.documentElement;
+  const hud = document.querySelector<HTMLElement>('[data-hud]')!;
+  const start = document.querySelector<HTMLButtonElement>('[data-drive-start]')!;
+  const stop = hud.querySelector<HTMLButtonElement>('[data-drive-stop]')!;
+  const near = hud.querySelector<HTMLElement>('[data-near]')!;
+  const places = JSON.parse(hud.dataset.places!) as Record<string, { title: string; href: string }>;
+  const page = [document.querySelector('header')!, document.querySelector('footer')!, ...document.querySelectorAll('main > section, main > div:not([data-hud]):not(.world)')];
+  const percent = new Intl.NumberFormat(root.lang, { style: 'percent' });
+
+  const ready = () => (start.hidden = root.dataset.world !== 'on');
+  new MutationObserver(ready).observe(root, { attributeFilter: ['data-world'] });
+  ready();
+
+  const set = (driving: boolean) => {
+    state.driving = driving;
+    root.toggleAttribute('data-driving', driving);
+    for (const part of page) part.toggleAttribute('inert', driving);
+    hud.hidden = !driving;
+    (driving ? stop : start).focus({ preventScroll: true });
+    touch();
+  };
+  start.addEventListener('click', () => set(true));
+  stop.addEventListener('click', () => set(false));
+  window.addEventListener('keydown', (event) => event.key === 'Escape' && state.driving && set(false));
+  near.querySelector('a')!.addEventListener('click', () => set(false));
+
+  let shown = '';
+  let found = 0;
+  window.addEventListener('world:drive', (event) => {
+    const { detail } = event as CustomEvent<{ found: number; total: number; near: string; explored: number }>;
+    hud.querySelector('[data-found]')!.textContent = `${detail.found} / ${detail.total}`;
+    hud.querySelector('[data-explored]')!.textContent = percent.format(detail.explored);
+    if (detail.found !== found) {
+      found = detail.found;
+      if (found === detail.total) {
+        hud.querySelector('.help')!.textContent = hud.dataset.done!;
+        hud.querySelector('[data-news]')!.textContent = hud.dataset.done!;
+      }
+    }
+    if (detail.near === shown) return;
+    shown = detail.near;
+    const place = places[shown];
+    near.hidden = !place;
+    if (!place) return;
+    near.querySelector('b')!.textContent = place.title;
+    near.querySelector('a')!.href = place.href;
+  });
+</script>
+
+<style>
+  .hud:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.25rem var(--gutter) 1.75rem;
+    pointer-events: none;
+  }
+  .hud :is(button, a, .pad) {
+    pointer-events: auto;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem 2rem;
+  }
+  .help,
+  .near:not([hidden]),
+  dl {
+    width: fit-content;
+    padding: 0.6rem 1rem;
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+  .help {
+    max-width: 32rem;
+    font-weight: 620;
+    line-height: 1.4;
+  }
+  .button {
+    flex: none;
+  }
+  .near {
+    margin: 0.75rem auto auto 0;
+  }
+  dl {
+    display: flex;
+    gap: 1.75rem;
+    margin-inline: auto;
+  }
+  dl div {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  dt {
+    color: var(--soft);
+  }
+  dd {
+    font-weight: 760;
+    font-variant-numeric: tabular-nums;
+  }
+  .pad,
+  .touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+    .touch {
+      display: inline;
+    }
+    .pad {
+      position: absolute;
+      left: var(--gutter);
+      bottom: 5.5rem;
+      display: grid;
+      place-items: center;
+      width: 8.5rem;
+      height: 8.5rem;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--bg) 60%, transparent);
+      touch-action: none;
+    }
+    .pad i {
+      width: 3.6rem;
+      height: 3.6rem;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+  }
+  @media (max-width: 35rem) {
+    .help {
+      font-size: 0.95rem;
+    }
+    dl {
+      gap: 1rem;
+      font-size: 0.95rem;
+    }
+  }
+  :global([data-driving]) {
+    overflow: hidden;
+  }
+  :global([data-driving] :is(header, footer, main > section, main > .scrim, main > div:not(.hud, .world))) {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+</style>

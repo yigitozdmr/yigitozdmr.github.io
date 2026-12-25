@@ -3,9 +3,11 @@ import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import portrait from '../assets/img/portrait.jpg';
 import Base from '../layouts/Base.astro';
-import EvidencePlot from '../components/EvidencePlot.astro';
-import Flow from '../components/Flow.astro';
-import { cvPath, homePath, projectPath, t, ui, type Lang } from '../i18n';
+import DriveHud from '../components/DriveHud.astro';
+import ShapDemo from '../components/ShapDemo.astro';
+import TokenDemo from '../components/TokenDemo.astro';
+import WifiDemo from '../components/WifiDemo.astro';
+import { homePath, projectPath, t, ui, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -16,8 +18,13 @@ const profile = (await getEntry('profile', 'profile'))!.data;
 const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order;
 const projects = (await getCollection('projects')).sort(byOrder).map(({ data }) => data);
 const jobs = (await getCollection('experience')).sort(byOrder).map(({ data }) => data);
-const featured = projects.filter((project) => project.size !== 'row');
-const rows = projects.filter((project) => project.size === 'row');
+const demos = { shap: ShapDemo, wifi: WifiDemo, token: TokenDemo };
+const places = Object.fromEntries(
+  projects.map((project) => [project.scene, { title: project[lang].title, href: `#${project[lang].slug}` }]),
+);
+places.city = places.avenue = { title: s.sections.experience, href: `#${s.ids.experience}` };
+places.sky = { title: s.sections.skills, href: `#${s.ids.skills}` };
+places.mail = { title: s.sections.contact, href: `#${s.ids.contact}` };
 ---
 
 <Base
@@ -28,367 +35,443 @@ const rows = projects.filter((project) => project.size === 'row');
   image={`home-${lang}`}
   type="profile"
 >
-  <div class="wrap hero">
+  <div class="world fixed" aria-hidden="true"><canvas data-world-canvas tabindex="-1"></canvas></div>
+  <div class="scrim left" aria-hidden="true"></div>
+  <div class="scrim right" aria-hidden="true"></div>
+
+  <section class="hero" data-scene="home">
+    <h1 data-letters>
+      <span class="visually-hidden">{profile.name}</span>
+      {profile.name.split(' ').map((word) => <span data-line aria-hidden="true">{word.toLocaleUpperCase('tr')}<i /></span>)}
+    </h1>
     <div class="intro">
-      <div class="who">
-        <Image src={portrait} alt={s.portrait} width={112} height={112} densities={[1, 2]} loading="eager" />
-        <div>
-          <h1>{profile.name}</h1>
-          <p class="role">{profile.role}</p>
-        </div>
+      <div>
+        <p class="role">{profile.role}</p>
+        <p>{t(profile.lead, lang)}</p>
       </div>
-      <p class="lead">{t(profile.lead, lang)}</p>
       <div class="actions">
-        <a class="button" href={cvPath(lang)} download>{s.cv}<small>PDF</small></a>
+        <button class="button primary drive" type="button" data-drive-start hidden>{s.drive.start}</button>
         <a href={profile.github}>GitHub</a>
         <a href={profile.linkedin}>LinkedIn</a>
       </div>
     </div>
-    <EvidencePlot lang={lang} evidence={profile.evidence} email={profile.email} />
-  </div>
+    <p class="scroll" aria-hidden="true">{s.scroll}</p>
+  </section>
 
-  <section class="wrap section" id={s.ids.projects}>
-    <h2>{s.sections.projects}</h2>
+  <section class="scene" data-scene="hello" data-side="left">
+    <div class="copy">
+      <Image src={portrait} alt={s.portrait} width={132} height={132} densities={[1, 2]} />
+      <h2>{t(profile.hello.title, lang)}</h2>
+      {profile.hello.text[lang].map((paragraph) => <p>{paragraph}</p>)}
+      <ul class="highlights">
+        {
+          profile.highlights.map((item) => (
+            <li>
+              <a href={t(item.href, lang)}>{t(item.title, lang)}</a>
+              <span>{t(item.detail, lang)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div id={s.ids.projects}>
+    <h2 class="visually-hidden">{s.sections.projects}</h2>
     {
-      featured.map((project) => {
+      projects.map((project, i) => {
         const text = project[lang];
+        const Demo = project.demo && demos[project.demo];
         return (
-          <article class:list={['project', project.size]} id={text.slug}>
-            <div class="text">
+          <article class="scene" id={text.slug} data-scene={project.scene} data-side={i % 2 ? 'left' : 'right'}>
+            <div class="copy">
               <h3>{text.title}</h3>
-              <ul class="highlights">{text.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+              {text.highlights.length > 0 && (
+                <ul class="tags">{text.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+              )}
               <p>{text.summary}</p>
               <p class="tech">{project.tech.join(', ')}</p>
               {(text.caseStudy || project.repo || project.live) && (
                 <div class="actions">
                   {text.caseStudy && (
-                    <a href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
+                    <a class="button" href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
                   )}
-                  {project.repo && <a href={project.repo}>{s.repo}</a>}
-                  {project.live && <a href={project.live}>{s.live}</a>}
+                  {project.repo && <a href={project.repo} aria-label={`${s.repo}: ${text.title}`}>{s.repo}</a>}
+                  {project.live && <a href={project.live} aria-label={`${s.live}: ${text.title}`}>{s.live}</a>}
                 </div>
               )}
+              {Demo && <Demo lang={lang} />}
+              {project.sceneNote && <p class="note">{t(project.sceneNote, lang)}</p>}
             </div>
-            {project.flow.length > 0 && <Flow lang={lang} lanes={project.flow} />}
           </article>
         );
       })
     }
-    <h3 class="more">{s.moreProjects}</h3>
-    <ul class="rows">
-      {
-        rows.map((project) => {
-          const text = project[lang];
-          return (
-            <li id={text.slug}>
-              <h4>{text.title}</h4>
-              <div>
-                <p>{text.summary}</p>
-                <p class="tech">{project.tech.join(', ')}</p>
-              </div>
-              <div class="links">
-                {text.caseStudy && (
-                  <a href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
-                )}
-                {project.repo && <a href={project.repo} aria-label={`${s.repo}: ${text.title}`}>{s.repo}</a>}
-                {project.live && <a href={project.live} aria-label={`${s.live}: ${text.title}`}>{s.live}</a>}
-              </div>
-            </li>
-          );
-        })
-      }
-    </ul>
-  </section>
+  </div>
 
-  <section class="wrap section" id={s.ids.experience}>
-    <h2>{s.sections.experience}</h2>
-    <ol class="jobs">
-      {
-        jobs.map((job) => (
-          <li class={job.size}>
-            <div class="when">
-              <p>{t(job.period, lang)}</p>
-              {job.context && <p class="soft">{t(job.context, lang)}</p>}
-            </div>
-            <div>
+  <section class="scene" id={s.ids.experience} data-scene="city avenue" data-side="right">
+    <div class="copy">
+      <h2 class="stretch">{s.sections.experience}</h2>
+      <ol class="jobs">
+        {
+          jobs.map((job) => (
+            <li class={job.size}>
+              <p class="when">{t(job.period, lang)}{job.context && <span> ({t(job.context, lang)})</span>}</p>
               <h3>{job.company}</h3>
               <p class="position">{t(job.role, lang)}</p>
               <ul>{job.points[lang].map((point) => <li>{point}</li>)}</ul>
-              {job.flow && <Flow lang={lang} lanes={[job.flow]} />}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+              {job.sceneNote && <p class="note">{t(job.sceneNote, lang)}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </section>
 
-  <section class="wrap section" id={s.ids.skills}>
-    <h2>{s.sections.skills}</h2>
-    <dl class="skills">
-      {
-        profile.skills.map((group) => (
-          <div>
-            <dt>{t(group.group, lang)}</dt>
-            <dd>{group.items.join(', ')}</dd>
-            <dd class="soft"><span class="visually-hidden">{s.usedIn}: </span>{t(group.used, lang)}</dd>
-          </div>
-        ))
-      }
-    </dl>
+  <section class="scene wide" id={s.ids.skills} data-scene="sky" data-side="center">
+    <div class="copy">
+      <h2 class="stretch">{s.sections.skills}</h2>
+      <p>{s.skillsHint}</p>
+      <ul class="skills">
+        {
+          profile.skills.map((group, i) => (
+            <li data-stars={group.items.length} data-group={i}>
+              <h3>{t(group.group, lang)}</h3>
+              <p>{group.items.join(', ')}</p>
+              <p class="used"><span class="visually-hidden">{s.usedIn}: </span>{t(group.used, lang)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </section>
 
-  <section class="wrap section" id={s.ids.education}>
-    <h2>{s.sections.education}</h2>
-    <ul class="education">
-      {
-        profile.education.map((item) => (
-          <li>
-            <h3>{t(item.title, lang)}</h3>
-            {item.period && <p class="soft">{t(item.period, lang)}</p>}
-            <p>{t(item.detail, lang)}</p>
-          </li>
-        ))
-      }
-    </ul>
+  <section class="scene" id={s.ids.education} data-scene="campus" data-side="right">
+    <div class="copy">
+      <h2 class="stretch">{s.sections.education}</h2>
+      <ul class="education">
+        {
+          profile.education.map((item) => (
+            <li>
+              <h3>{t(item.title, lang)}</h3>
+              {item.period && <p class="when">{t(item.period, lang)}</p>}
+              <p>{t(item.detail, lang)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </section>
 
-  <section class="contact" id={s.ids.contact}>
-    <div class="wrap section">
-      <h2>{s.sections.contact}</h2>
+  <section class="scene last" id={s.ids.contact} data-scene="mail" data-side="left">
+    <div class="copy">
+      <h2 class="stretch">{s.sections.contact}</h2>
       <p>{t(profile.contact, lang)}</p>
       <p class="address"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
       <div class="actions">
-        <a class="button" href={cvPath(lang)} download>{s.cv}<small>PDF</small></a>
-        <a href={profile.linkedin}>LinkedIn</a>
-        <a href={profile.github}>GitHub</a>
+        <a class="button" href={profile.linkedin}>LinkedIn</a>
+        <a class="button" href={profile.github}>GitHub</a>
       </div>
     </div>
   </section>
+
+  <DriveHud lang={lang} places={places} />
 </Base>
+
+<script>
+  import { state, touch } from '../world/state';
+
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const pick = (index: number) => {
+    if (state.constellation === index) return;
+    state.constellation = index;
+    touch();
+  };
+  for (const group of groups) {
+    group.addEventListener('pointerenter', () => pick(Number(group.dataset.group)));
+    group.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && pick(-1));
+  }
+</script>
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
-    padding-block: clamp(1.5rem, 4.5vw, 3.5rem) calc(var(--step) / 2);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100svh;
+    padding: calc(var(--header) + 1.5svh) var(--gutter) 2.2rem;
   }
-  .who {
-    display: grid;
-    gap: 1.25rem;
-  }
-  .who img {
-    border-radius: 6px;
+  /* Keeps the ground's points from running through the text. */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 15rem;
+    background: linear-gradient(transparent, var(--bg) 78%);
+    opacity: 0.8;
   }
   h1 {
-    font-size: clamp(2.1rem, 1.2rem + 3.3vw, 3.6rem);
+    align-self: center;
+    margin-top: 5svh;
+    font-size: min(14.6vw, 29svh);
     font-weight: 800;
-    font-stretch: 118%;
+    font-stretch: 125%;
+    font-kerning: none;
     letter-spacing: -0.03em;
-    line-height: 1;
+    line-height: 0.94;
   }
-  .role {
-    margin-top: 0.6rem;
-    font-size: 1.2rem;
-    font-weight: 620;
-    line-height: 1.3;
+  [data-line] {
+    display: block;
+    width: max-content;
+    transition: color 1.1s 0.15s;
   }
-  .lead {
-    max-width: 34rem;
-    margin-block: 1.1rem 1.4rem;
+  [data-line] i {
+    display: inline-block;
+    width: 0;
+    height: 0;
   }
-  small {
-    margin-left: 0.6rem;
-    font-size: 0.85rem;
-    font-weight: 450;
+  :global([data-world='on']) [data-line] {
+    color: transparent;
   }
-
-  .project {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-    padding-block: 2.5rem;
-    border-top: 1px solid var(--line);
-  }
-  .project.lead {
-    grid-template-columns: 1fr;
-    max-width: none;
-    margin: 0 0 1rem;
-    padding: clamp(1.25rem, 3.5vw, 2.5rem);
-    border: 0;
-    border-radius: 6px;
-    background: var(--surface);
-  }
-  .project.lead + .project {
-    border-top: 0;
-  }
-  .lead .text {
-    max-width: 46rem;
-  }
-  .lead h3 {
-    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
-  }
-  .text {
-    display: grid;
-    gap: 0.75rem;
-  }
-  .highlights {
+  .intro {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 1.5rem;
-    font-weight: 620;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.25rem 3rem;
   }
-  .tech {
-    color: var(--ink-soft);
+  .intro > div:first-child {
+    max-width: 35rem;
+  }
+  .role {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+    font-weight: 740;
+    font-stretch: 114%;
+    line-height: 1.25;
+  }
+  :global(html:not([data-world])) .scroll {
+    display: none;
+  }
+  .scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 2.6rem;
+    translate: -50%;
+    color: var(--soft);
     font-size: 0.95rem;
-  }
-  .more {
-    margin-block: 1.5rem 0.75rem;
-  }
-  .rows > li {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
-    gap: 0.35rem 2rem;
-    padding-block: 1.1rem;
-    border-top: 1px solid var(--line);
-  }
-  h4 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1.45;
-  }
-  .links {
-    display: grid;
-    justify-items: start;
-    align-content: start;
-    gap: 0.35rem;
   }
 
+  .scene {
+    display: flex;
+    align-items: center;
+    min-height: 130vh;
+    padding: calc(var(--header) + 1rem) var(--gutter) 3rem;
+  }
+  .scene[data-side='right'] {
+    justify-content: end;
+  }
+  .copy {
+    display: grid;
+    gap: 1.1rem;
+    width: min(35rem, 44vw);
+  }
+  .copy > img {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 1.6rem;
+  }
+  h2 {
+    font-size: clamp(2.3rem, 1rem + 4.3vw, 4.6rem);
+  }
+  article h3 {
+    font-size: clamp(2rem, 1rem + 2.3vw, 3.1rem);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.4rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .tech,
+  .used,
+  .note {
+    color: var(--soft);
+    font-size: 0.96rem;
+  }
+  .note {
+    line-height: 1.5;
+  }
+  .highlights {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 0.4rem;
+  }
+  .highlights a {
+    display: block;
+    width: fit-content;
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 740;
+    font-stretch: 110%;
+    line-height: 1.35;
+  }
+  .highlights span {
+    color: var(--soft);
+  }
+
+  .jobs {
+    display: grid;
+    gap: 3.2rem;
+    margin-top: 1rem;
+  }
   .jobs > li {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 0.5rem 2rem;
-    padding-block: 1.6rem;
-    border-top: 1px solid var(--line);
+    gap: 0.35rem;
   }
-  .when {
-    font-weight: 620;
+  .jobs h3 {
+    font-size: 1.75rem;
   }
-  .when .soft {
-    font-weight: 400;
-    font-size: 0.95rem;
-  }
-  .position {
-    margin-top: 0.2rem;
-    font-weight: 620;
+  .jobs .brief h3 {
+    font-size: 1.3rem;
   }
   .jobs ul {
     display: grid;
-    gap: 0.6rem;
-    max-width: 44rem;
-    margin-top: 0.75rem;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
   }
-  .main ul {
-    margin-bottom: 1.6rem;
+  .jobs .note {
+    margin-top: 0.5rem;
   }
-  .brief h3 {
-    font-size: 1.1rem;
+  .when {
+    color: var(--soft);
+    font-size: 0.98rem;
+  }
+  .position {
+    font-weight: 680;
   }
 
-  .skills > div {
+  .wide {
+    align-items: end;
+  }
+  .wide .copy {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+  }
+  .skills {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
-    gap: 0.15rem 2rem;
-    padding-block: 0.9rem;
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6rem 3rem;
+    margin-top: 0.6rem;
   }
-  dt {
-    font-weight: 700;
+  .skills li {
+    padding-top: 0.8rem;
+    border-top: 2px solid var(--line);
+    transition: border-color 0.2s;
   }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .skills li:hover {
+    border-color: var(--amber);
+  }
+  .skills h3,
+  .education h3 {
+    font-size: 1.22rem;
+    line-height: 1.25;
+    margin-bottom: 0.25rem;
   }
 
   .education {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem clamp(2rem, 5vw, 4.5rem);
-  }
-  .education h3 {
-    font-size: 1.15rem;
-    line-height: 1.3;
-  }
-  .education p:last-child {
-    margin-top: 0.35rem;
+    gap: 1.7rem;
+    margin-top: 0.5rem;
   }
 
-  .contact {
-    margin-top: calc(var(--step) / 2);
-    background: var(--surface);
-  }
-  .contact .section > h2 {
-    margin-bottom: 0.75rem;
-  }
   .address {
-    margin-block: 0.75rem 1.5rem;
-    font-size: clamp(1.15rem, 0.7rem + 2.2vw, 2rem);
-    font-weight: 700;
-    font-stretch: 108%;
-    overflow-wrap: anywhere;
+    font-size: clamp(1.15rem, 0.75rem + 1.3vw, 1.85rem);
+    font-weight: 760;
+    font-stretch: 112%;
+    line-height: 1.2;
   }
 
-  @media (max-width: 63.99rem) {
-    .hero {
-      grid-template-columns: 1fr;
+  /* Text rises into place and headings widen as they enter the screen. */
+  @supports (animation-timeline: view()) {
+    .copy > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
     }
-    .who {
-      grid-template-columns: auto 1fr;
-      align-items: center;
+    .stretch {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+      white-space: nowrap;
+    }
+    .scroll {
+      animation: leave linear both;
+      animation-timeline: scroll();
+      animation-range: 0 20svh;
     }
   }
-  @media (max-width: 47.99rem) {
-    .project,
-    .rows > li,
-    .jobs > li,
-    .skills > div,
-    .education {
-      grid-template-columns: minmax(0, 1fr);
+  @keyframes rise {
+    from {
+      opacity: 0.25;
+      translate: 0 3.5rem;
+    }
+  }
+  @keyframes widen {
+    from {
+      font-stretch: 88%;
+      letter-spacing: -0.05em;
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 74.99rem) and (min-width: 56.25rem) {
+    .scroll {
+      display: none;
+    }
+  }
+  @media (max-width: 56.24rem) {
+    .scroll {
+      display: none;
     }
     .hero {
-      gap: 1.75rem;
+      padding-bottom: 1.6rem;
     }
-    .who {
-      gap: 1rem;
+    h1 {
+      margin-top: 9svh;
+      font-size: min(15.7vw, 24svh);
     }
-    .who img {
-      width: 4.75rem;
-      height: 4.75rem;
+    .scene {
+      display: block;
+      min-height: 0;
+      padding: 56svh 0 0;
     }
-    .role {
-      margin-top: 0.35rem;
-      font-size: 1.02rem;
+    .copy,
+    .wide .copy {
+      width: 100%;
+      padding: 5.5rem var(--gutter) 5rem;
+      background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 94%, transparent) 5.5rem calc(100% - 6rem), transparent);
     }
-    .lead {
-      margin-block: 0.9rem 1rem;
+    .last .copy {
+      padding-bottom: 2rem;
+      background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 94%, transparent) 5.5rem);
     }
-    .project.lead {
-      margin-inline: calc(-0.5 * var(--gutter));
-      margin-block: 0 1rem;
+    .skills {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
     }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1.25rem;
-    }
-    .links a {
-      padding-block: 0.4rem;
+  }
+  @media (max-width: 35rem) {
+    .skills {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

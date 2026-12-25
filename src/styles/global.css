@@ -15,31 +15,35 @@
   unicode-range: U+011E-011F, U+0130, U+015E-015F;
 }
 
-/* Amber marks Yiğit's own work and evidence. It is never decoration. */
+/* Night is the default look, day is the light theme. Amber marks Yiğit's own work: the robot and the parts he built. */
 :root {
-  color-scheme: light;
-  --paper: #f0f5f5;
-  --surface: #ffffff;
-  --node: #dde8e8;
-  --ink: #0a2429;
-  --ink-soft: #456065;
-  --line: #c6d5d6;
-  --amber: #f5a524;
-  --on-amber: #1d1400;
-  --link: #14606c;
-  --max: 74rem;
-  --gutter: clamp(1.25rem, 5vw, 3.5rem);
-  --step: clamp(4rem, 10vw, 7.5rem);
-}
-:root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #06181c;
-  --surface: #0d252a;
-  --node: #19383e;
-  --ink: #e6f0f0;
-  --ink-soft: #9db5b8;
-  --line: #21434a;
-  --link: #8fd3dc;
+  --bg: #04191f;
+  --panel: #0c2f38;
+  --node: #17414b;
+  --ink: #eef6f4;
+  --soft: #abc6c8;
+  --line: #24505a;
+  --amber: #ffb02e;
+  --on-amber: #1d1400;
+  --blue: #6ea4ff;
+  --link: #8fe6dc;
+  --sky: linear-gradient(#03151b, #0a3a48 45%, #145263 62%, #05222a 63%);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --header: 4rem;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #edf4f1;
+  --panel: #ffffff;
+  --node: #d5e4e3;
+  --ink: #07252b;
+  --soft: #37555b;
+  --line: #b4cccc;
+  --amber: #f8a51b;
+  --blue: #2f6fd8;
+  --link: #0b5c68;
+  --sky: linear-gradient(#7fc3cf, #c4e4e2 45%, #f7ecd2 62%, #dfeae6 63%);
 }
 
 *,
@@ -47,16 +51,20 @@
 *::after {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 html {
-  scroll-padding-top: 5rem;
+  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif;
   font-synthesis: none;
+  overflow-x: clip;
 }
 h1,
 h2,
@@ -66,44 +74,46 @@ p,
 ul,
 ol,
 dl,
-dd {
+dd,
+fieldset {
   margin: 0;
 }
 ul,
-ol {
+ol,
+fieldset {
   padding: 0;
+  border: 0;
   list-style: none;
 }
 h1,
 h2,
 h3 {
-  font-weight: 760;
-  font-stretch: 114%;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font-weight: 780;
+  font-stretch: 122%;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
-}
-h2 {
-  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
-}
-h3 {
-  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
 }
 p {
   text-wrap: pretty;
 }
 a {
   color: var(--link);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
   text-decoration-thickness: 1px;
 }
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 3px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
 :focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 img,
 svg {
@@ -112,47 +122,55 @@ svg {
 }
 
 .wrap {
-  max-width: calc(var(--max) + 2 * var(--gutter));
+  max-width: 84rem;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.section {
-  padding-block: calc(var(--step) / 2);
-}
-.section > h2 {
-  margin-bottom: 1.75rem;
-}
 .soft {
-  color: var(--ink-soft);
+  color: var(--soft);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .skip {
   position: absolute;
   left: -100vw;
 }
 .skip:focus {
+  position: fixed;
   left: 1rem;
   top: 1rem;
-  z-index: 10;
+  z-index: 30;
   padding: 0.6rem 1rem;
-  background: var(--surface);
+  background: var(--panel);
 }
 
 .button {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.7rem;
+  background: none;
   color: var(--ink);
-  font-weight: 620;
+  font-weight: 680;
+  font-stretch: 106%;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 0.15s, color 0.15s;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s, translate 0.18s;
 }
 .button:hover {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
+  translate: 0 -2px;
 }
 .button.primary {
   border-color: var(--amber);
@@ -162,36 +180,177 @@ svg {
 .button.primary:hover {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 0.75rem 1.5rem;
 }
 .actions > a:not(.button) {
   padding-block: 0.6rem;
+  font-weight: 620;
+}
+
+/* The 3D world sits behind the page. Before it loads, or without WebGL, the same sky is a plain gradient. */
+.world {
+  z-index: -2;
+  background: var(--sky);
+}
+.world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  outline: none;
+  transition: opacity 0.9s;
+}
+[data-world='on'] .world canvas {
+  opacity: 1;
+}
+.world.fixed {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+}
+/* Darkens the side of the scene that carries text. The world sets how strongly. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.scrim.left {
+  background: linear-gradient(90deg, var(--bg) 6%, color-mix(in srgb, var(--bg) 84%, transparent) 38%, transparent 62%);
+  opacity: calc(var(--scrim-left, 0) * 0.93);
+}
+.scrim.right {
+  background: linear-gradient(-90deg, var(--bg) 6%, color-mix(in srgb, var(--bg) 84%, transparent) 38%, transparent 62%);
+  opacity: calc(var(--scrim-right, 0) * 0.93);
+}
+@media (max-width: 56.24rem) {
+  .scrim {
+    display: none;
+  }
 }
 
 @view-transition {
   navigation: auto;
 }
+[data-motion='off'] {
+  scroll-behavior: auto;
+}
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
   @view-transition {
     navigation: none;
   }
 }
 @media print {
-  header nav,
-  .theme,
+  header,
+  .world,
   .skip {
     display: none !important;
   }
+}
+
+/* Small interactive pieces on the project sections. */
+.demo {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+  margin-top: 0.6rem;
+  padding: 1.1rem 1.35rem 1.25rem;
+  border-radius: 1.1rem;
+  background: var(--panel);
+}
+.demo legend {
+  float: left;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 740;
+  font-stretch: 110%;
+  line-height: 1.3;
+}
+.demo .note {
+  color: var(--soft);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.demo input[type='range'] {
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+.demo input[type='range']::-webkit-slider-runnable-track {
+  height: 0.35rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.demo input[type='range']::-moz-range-track {
+  height: 0.35rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.demo input[type='range']::-webkit-slider-thumb {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: -0.475rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  appearance: none;
+}
+.demo input[type='range']::-moz-range-thumb {
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.choices label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 0.7rem;
+  font-weight: 620;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.choices label:hover {
+  border-color: var(--soft);
+}
+.choices label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--node);
+}
+.choices label:has(:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }

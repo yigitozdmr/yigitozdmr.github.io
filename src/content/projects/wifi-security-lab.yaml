@@ -1,5 +1,6 @@
 order: 3
-size: row
+scene: wifi
+demo: wifi
 tech: [Kotlin, Jetpack Compose, Hilt, Room]
 repo: https://github.com/yigitozdmr/WiFiSecurityLab
 flow:

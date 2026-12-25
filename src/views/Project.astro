@@ -27,12 +27,14 @@ const next = studies[(studies.findIndex((entry) => entry.id === project.id) + 1)
   image={`${project.id}-${lang}`}
   type="article"
 >
-  <article class="wrap">
-    <a class="back" href={`${homePath(lang)}#${s.ids.projects}`}>{s.back}</a>
-    <h1>{text.title}</h1>
-    {text.officialTitle && <p class="official">{text.officialTitle}</p>}
-    <div class="top">
-      <div>
+  <div class="world band" aria-hidden="true"><canvas data-world-canvas tabindex="-1"></canvas></div>
+  <div class="scrim left" aria-hidden="true"></div>
+  <article>
+    <div class="top" data-scene={data.scene} data-side="left">
+      <div class="copy">
+        <a class="back" href={`${homePath(lang)}#${text.slug}`}>{s.back}</a>
+        <h1>{text.title}</h1>
+        {text.officialTitle && <p class="official">{text.officialTitle}</p>}
         <p class="summary">{text.summary}</p>
         {
           (data.repo || data.live) && (
@@ -43,21 +45,22 @@ const next = studies[(studies.findIndex((entry) => entry.id === project.id) + 1)
           )
         }
       </div>
-      <dl class="facts">
-        {
-          text.facts.map((fact) => (
-            <div>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))
-        }
-        <div>
-          <dt>{s.tech}</dt>
-          <dd>{data.tech.join(', ')}</dd>
-        </div>
-      </dl>
     </div>
+    <div class="wrap body">
+    <dl class="facts">
+      {
+        text.facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt>{s.tech}</dt>
+        <dd>{data.tech.join(', ')}</dd>
+      </div>
+    </dl>
 
     <section class="part">
       <h2>{s.problem}</h2>
@@ -94,108 +97,152 @@ const next = studies[(studies.findIndex((entry) => entry.id === project.id) + 1)
     </section>
 
     <p class="next">{s.next}<a href={projectPath(lang, next.slug)}>{next.title}</a></p>
+    </div>
   </article>
 </Base>
 
 <style>
-  article {
-    padding-block: 1.5rem 2rem;
+  .band {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+  }
+  .scrim {
+    position: absolute;
+    height: 100svh;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding: calc(var(--header) + 1rem) var(--gutter) 3rem;
+  }
+  .copy {
+    display: grid;
+    gap: 1.1rem;
+    width: min(38rem, 46vw);
   }
   .back {
-    display: inline-block;
+    width: fit-content;
     padding-block: 0.5rem;
   }
   h1 {
-    max-width: 18em;
-    margin-top: 1rem;
-    font-size: clamp(2rem, 1.3rem + 2.9vw, 3.4rem);
-    font-stretch: 116%;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
+    font-size: clamp(2.1rem, 1rem + 3vw, 4rem);
     overflow-wrap: break-word;
   }
   .official {
-    max-width: 48rem;
-    margin-top: 0.9rem;
-    color: var(--ink-soft);
-  }
-  .top {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 2rem clamp(2rem, 5vw, 4.5rem);
-    margin-block: 2rem calc(var(--step) / 2);
+    color: var(--soft);
   }
   .summary {
-    margin-bottom: 1.5rem;
-    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
     line-height: 1.5;
   }
-  .facts div {
+  .body {
+    position: relative;
+    padding-block: 3.5rem 4rem;
+    background: var(--bg);
+  }
+  .body::before {
+    content: '';
+    position: absolute;
+    inset: 0 50% 0 50%;
+    z-index: -1;
+    width: 100vw;
+    translate: -50%;
+    background: var(--bg);
+  }
+  .facts {
     display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 1rem;
-    padding-block: 0.55rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.98rem;
-    line-height: 1.45;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin-bottom: 3.5rem;
   }
   dt {
-    font-weight: 700;
+    font-weight: 740;
+    font-stretch: 108%;
   }
   .part {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 1rem 2rem;
-    padding-block: 2.25rem;
-    border-top: 1px solid var(--line);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 1rem 2.5rem;
+    padding-block: 2.75rem;
   }
   .part h2 {
-    font-size: 1.6rem;
+    font-size: clamp(1.8rem, 1.2rem + 1.9vw, 2.9rem);
   }
   .prose {
     display: grid;
     gap: 0.9rem;
     max-width: 42rem;
+    font-size: 1.12rem;
   }
   .diagram {
     grid-column: 1 / -1;
     margin-top: 1rem;
     padding: clamp(1.25rem, 3vw, 2rem);
-    border-radius: 6px;
-    background: var(--surface);
+    border-radius: 1.1rem;
+    background: var(--panel);
   }
   .diagram h3 {
     margin-bottom: 1.1rem;
-    font-size: 1.2rem;
+    font-size: 1.3rem;
   }
   .roles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 1.6rem 2.5rem;
+    gap: 1.8rem 2.5rem;
   }
   .roles dt {
     margin-bottom: 0.25rem;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     line-height: 1.35;
   }
   .next {
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-    color: var(--ink-soft);
+    padding-top: 2.5rem;
+    color: var(--soft);
   }
   .next a {
     display: block;
-    margin-top: 0.2rem;
+    width: fit-content;
+    margin-top: 0.3rem;
     color: var(--ink);
-    font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem);
-    font-weight: 740;
-    font-stretch: 112%;
-    line-height: 1.2;
+    font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3rem);
+    font-weight: 780;
+    font-stretch: 122%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
   }
-  @media (max-width: 47.99rem) {
-    .top,
+  @supports (animation-timeline: view()) {
+    .part > *,
+    .facts > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0.25;
+      translate: 0 2.5rem;
+    }
+  }
+  @media (max-width: 56.24rem) {
+    .top {
+      display: block;
+      min-height: 0;
+      padding: 46svh 0 0;
+    }
+    .copy {
+      width: 100%;
+      padding: 5rem var(--gutter) 1.5rem;
+      background: linear-gradient(transparent, var(--bg) 6rem);
+    }
+    .body {
+      padding-block: 1.5rem 3rem;
+    }
     .part {
       grid-template-columns: minmax(0, 1fr);
+      padding-block: 1.75rem;
     }
   }
 </style>
