@@ -27,11 +27,11 @@ evidence:
       tr: Bitirme projem olan karar destek sistemi programa kabul edildi.
       en: My graduation project, a decision support system, was accepted to the programme.
     href: { tr: /projeler/karar-destek-sistemi/, en: /en/projects/decision-support-system/ }
-  - title: { tr: HSD Hackathon birinciliği, en: 1st place at the HSD Hackathon }
+  - title: { tr: Hackathonda robotik birinciliği, en: Hackathon win in robotics }
     detail:
-      tr: Gordion Dijital Deneyim ile, ekip olarak kazandık.
-      en: Won as a team with the Gordion Digital Experience.
-    href: "#gordion"
+      tr: Otonom denetim robotunun ilk sürümüyle, ekip olarak kazandık.
+      en: Won as a team with the first version of our autonomous inspection robot.
+    href: { tr: "#otonom-denetim-robotu", en: "#autonomous-inspection-robot" }
   - title: { tr: "170+ commit, 100+ Jira kaydı", en: "170+ commits, 100+ Jira issues" }
     detail:
       tr: Etiqa Bilişim’de, ulusal ölçekli bir kamu İK ve bordro sisteminde uzun dönem staj.
@@ -39,8 +39,8 @@ evidence:
     href: { tr: "#deneyim", en: "#experience" }
   - title: { tr: TÜBİTAK 2209-A desteği, en: TÜBİTAK 2209-A grant }
     detail:
-      tr: Otonom denetim robotu. İlk sürümü hackathonda robotik birincisi oldu.
-      en: Autonomous inspection robot. Its first version won a hackathon’s robotics category.
+      tr: Aynı robotu ROS 2 ile, destek kapsamında geliştirmeyi sürdürüyoruz.
+      en: We continue to develop the same robot with ROS 2 under this grant.
     href: { tr: /projeler/otonom-denetim-robotu/, en: /en/projects/autonomous-inspection-robot/ }
   - title: { tr: Bir dönem erken mezuniyet, en: Graduating a semester early }
     detail:
@@ -60,15 +60,15 @@ skills:
     used: { tr: "Etiqa (Oracle), karar destek sistemi (MySQL)", en: "Etiqa (Oracle), decision support system (MySQL)" }
   - group: { tr: Yapay zekâ ve veri, en: AI and data }
     items: [LLM, RAG, Prompt engineering, scikit-learn, SHAP, pandas, SciPy]
-    used: { tr: "Karar destek sistemi, BEvES, Gordion", en: "Decision support system, BEvES, Gordion" }
+    used: { tr: "Karar destek sistemi, BEvES", en: "Decision support system, BEvES" }
   - group: { tr: Test ve araçlar, en: Testing and tools }
     items: [JUnit, Jest, React Testing Library, Git, GitLab, GitHub Actions, Jira, Maven, DBeaver, Claude Code]
     used: { tr: "Etiqa, karar destek sistemi, kişisel projeler", en: "Etiqa, decision support system, personal projects" }
   - group: { tr: Projelerde kullandıklarım, en: Also used in projects }
-    items: [C++, Qt 6, Kotlin, Jetpack Compose, ROS 2, OpenCV, Flask]
+    items: [Kotlin, Jetpack Compose, ROS 2, OpenCV, Flask]
     used:
-      tr: OpenPadBridge, WiFi Security Lab, denetim robotu, secure-flask-api
-      en: OpenPadBridge, WiFi Security Lab, inspection robot, secure-flask-api
+      tr: WiFi Security Lab, denetim robotu, secure-flask-api
+      en: WiFi Security Lab, inspection robot, secure-flask-api
 
 education:
   - title: { tr: "OSTİM Teknik Üniversitesi, Yazılım Mühendisliği (İngilizce)", en: "OSTİM Technical University, BSc Software Engineering (in English)" }
