@@ -1,0 +1,11 @@
+order: 4
+size: row
+tech: [C++, Qt 6, WebSocket]
+tr:
+  slug: openpadbridge
+  title: OpenPadBridge
+  summary: Giriş cihazlarını yerel WebSocket üzerinden uygulamalara bağlayan Windows uygulaması.
+en:
+  slug: openpadbridge
+  title: OpenPadBridge
+  summary: A Windows application that connects input devices to other apps over a local WebSocket.

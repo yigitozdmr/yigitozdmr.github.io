@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import Project from '../../views/Project.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => Boolean(data.tr.caseStudy));
+  return projects.map((project) => ({ params: { slug: project.data.tr.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+---
+
+<Project lang="tr" project={project} />

@@ -1,0 +1,30 @@
+---
+import { getEntry } from 'astro:content';
+import { t, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const profile = (await getEntry('profile', 'profile'))!.data;
+---
+
+<footer class="wrap">
+  <p>{profile.name}, {t(profile.location, lang)}</p>
+  <a href={`${profile.github}/yigitozdmr.github.io`}>{ui[lang].source}</a>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.75rem 2.25rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  a {
+    padding-block: 0.25rem;
+  }
+</style>

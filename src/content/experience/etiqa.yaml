@@ -1,0 +1,43 @@
+order: 1
+size: main
+company: Etiqa Bilişim
+role: { tr: "Yazılım Geliştirici, uzun dönem staj", en: "Software Developer, long-term internship" }
+period: { tr: Temmuz – Aralık 2026, en: July – December 2026 }
+context: { tr: "Tam zamanlı, Ankara, hibrit", en: "Full-time, Ankara, hybrid" }
+points:
+  tr:
+    - >-
+      Ulusal ölçekli bir kamu kurumunun İK ve bordro sistemini React/TypeScript mikro ön yüzler, Java/Spring Boot
+      servisleri ve Oracle üzerinde geliştirdim.
+    - >-
+      Kadro ve norm kadro, personel nakli, izin ve resmî belge alanlarında 100’den fazla Jira kaydını çözdüm. 7 repoda
+      170’ten fazla commit ve 30’dan fazla birim test dosyası yazdım.
+    - >-
+      Eski masaüstü uygulamadaki iş kurallarını web platformuna taşıdım, eski rapor yapısı için geçiş dokümantasyonu hazırladım.
+  en:
+    - >-
+      I worked on the HR and payroll system of a nationwide public institution, with React/TypeScript micro-frontends,
+      Java/Spring Boot services and Oracle.
+    - >-
+      I resolved more than 100 Jira issues in staffing, personnel transfers, leave and official documents, with over 170
+      commits across 7 repositories and more than 30 unit test files.
+    - >-
+      I moved business rules from an old desktop application to the web platform and wrote migration notes for the legacy reports.
+flow:
+  title: { tr: Bir Jira kaydını nasıl çözüyordum, en: How I took a Jira issue to production }
+  steps:
+    - name: { tr: Kök neden, en: Root cause }
+      note: { tr: SQL ile analiz, en: Analysis with SQL }
+      mine: true
+    - name: { tr: İş kuralı, en: Business rule }
+      note: { tr: Analistle netleştirme, en: Clarified with the analyst }
+      mine: true
+    - name: { tr: Geliştirme, en: Development }
+      note: { tr: "Ön yüz, arka uç, test", en: "Frontend, backend, tests" }
+      mine: true
+    - name: { tr: İnceleme, en: Review }
+      note: { tr: "Merge request", en: Merge request }
+      mine: true
+    - name: { tr: Yayın, en: Release }
+      note: { tr: "Test, UAT, canlı", en: "Test, UAT, production" }
+      mine: true

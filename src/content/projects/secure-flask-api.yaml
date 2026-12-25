@@ -1,0 +1,14 @@
+order: 6
+size: row
+tech: [Python, Flask, JWT, bcrypt, SQLite]
+repo: https://github.com/yigitozdmr/secure-flask-api
+tr:
+  slug: secure-flask-api
+  title: secure-flask-api
+  summary: >-
+    JWT ve rol tabanlı yetkilendirme içeren Flask API. Token iptali ve güvenlik günlüğü var, 19 entegrasyon testi geçiyor.
+en:
+  slug: secure-flask-api
+  title: secure-flask-api
+  summary: >-
+    A Flask API with JWT and role-based access control. It has token revocation, a security log and 19 passing integration tests.

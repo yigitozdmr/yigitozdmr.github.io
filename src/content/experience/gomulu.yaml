@@ -1,0 +1,10 @@
+order: 4
+size: brief
+company: Devr-i Robotik, Dora Makina
+role: { tr: Gömülü yazılım stajları, en: Embedded software internships }
+period: { tr: "2025 ve 2026", en: "2025 and 2026" }
+points:
+  tr:
+    - "LoRa tabanlı mesh haberleşmesinin Python simülasyonu (Devr-i Robotik) ve STM32 üzerinde C/C++ (Dora Makina)."
+  en:
+    - "A Python simulation of LoRa mesh networking (Devr-i Robotik) and C/C++ on STM32 (Dora Makina)."

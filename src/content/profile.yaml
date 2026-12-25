@@ -1,0 +1,95 @@
+name: Yiğit Özdemir
+role: Full Stack · AI / Software Developer
+email: yigitozdemir52@hotmail.com
+github: https://github.com/yigitozdmr
+linkedin: https://www.linkedin.com/in/yigitozdemir1
+location: { tr: "Ankara, Türkiye", en: "Ankara, Türkiye" }
+lead:
+  tr: >-
+    Java/Spring Boot, React ve Python ile iş kuralı yoğun sistemler geliştiriyorum.
+    Ocak 2027’de Yazılım Mühendisliğinden mezun oluyorum ve junior bir yazılım rolü arıyorum.
+    Savunma sanayii özellikle ilgimi çekiyor.
+  en: >-
+    I build systems with a lot of business rules, using Java/Spring Boot, React and Python.
+    I graduate in Software Engineering in January 2027 and I am looking for a junior software role.
+    I am particularly interested in the defence industry.
+description:
+  tr: >-
+    Ankara’da yaşayan full stack ve yapay zekâ geliştiricisi Yiğit Özdemir’in portfolyosu.
+    HAVELSAN SUIT 2026–2027’ye kabul edilen bitirme projesi, Etiqa Bilişim deneyimi ve diğer projeleri.
+  en: >-
+    Portfolio of Yiğit Özdemir, a full stack and AI developer in Ankara. A graduation project
+    accepted to HAVELSAN SUIT 2026–2027, experience at Etiqa Bilişim, and other projects.
+
+evidence:
+  - title: { tr: HAVELSAN SUIT 2026–2027, en: HAVELSAN SUIT 2026–2027 }
+    detail:
+      tr: Bitirme projem olan karar destek sistemi programa kabul edildi.
+      en: My graduation project, a decision support system, was accepted to the programme.
+    href: { tr: /projeler/karar-destek-sistemi/, en: /en/projects/decision-support-system/ }
+  - title: { tr: HSD Hackathon birinciliği, en: 1st place at the HSD Hackathon }
+    detail:
+      tr: Gordion Dijital Deneyim ile, ekip olarak kazandık.
+      en: Won as a team with the Gordion Digital Experience.
+    href: "#gordion"
+  - title: { tr: "170+ commit, 100+ Jira kaydı", en: "170+ commits, 100+ Jira issues" }
+    detail:
+      tr: Etiqa Bilişim’de, ulusal ölçekli bir kamu İK ve bordro sisteminde uzun dönem staj.
+      en: Long-term internship at Etiqa Bilişim on a nationwide public sector HR and payroll system.
+    href: { tr: "#deneyim", en: "#experience" }
+  - title: { tr: TÜBİTAK 2209-A desteği, en: TÜBİTAK 2209-A grant }
+    detail:
+      tr: Otonom denetim robotu. İlk sürümü hackathonda robotik birincisi oldu.
+      en: Autonomous inspection robot. Its first version won a hackathon’s robotics category.
+    href: { tr: /projeler/otonom-denetim-robotu/, en: /en/projects/autonomous-inspection-robot/ }
+  - title: { tr: Bir dönem erken mezuniyet, en: Graduating a semester early }
+    detail:
+      tr: Dört yıllık programı, hazırlık hariç, 3,5 yılda tamamlıyorum.
+      en: Finishing the four-year programme in 3.5 years, prep year excluded.
+    href: { tr: "#egitim", en: "#education" }
+
+skills:
+  - group: { tr: Arka uç, en: Backend }
+    items: [Java, Spring Boot, Spring Data JPA, Python, FastAPI, SQLAlchemy, REST API]
+    used: { tr: "Etiqa, karar destek sistemi, BEvES", en: "Etiqa, decision support system, BEvES" }
+  - group: { tr: Ön yüz, en: Frontend }
+    items: [React, TypeScript, JavaScript, Redux Toolkit, Material UI, Module Federation]
+    used: { tr: "Etiqa, karar destek sistemi", en: "Etiqa, decision support system" }
+  - group: { tr: Veritabanı, en: Databases }
+    items: [Oracle, MySQL, PostgreSQL, SQL]
+    used: { tr: "Etiqa (Oracle), karar destek sistemi (MySQL)", en: "Etiqa (Oracle), decision support system (MySQL)" }
+  - group: { tr: Yapay zekâ ve veri, en: AI and data }
+    items: [LLM, RAG, Prompt engineering, scikit-learn, SHAP, pandas, SciPy]
+    used: { tr: "Karar destek sistemi, BEvES, Gordion", en: "Decision support system, BEvES, Gordion" }
+  - group: { tr: Test ve araçlar, en: Testing and tools }
+    items: [JUnit, Jest, React Testing Library, Git, GitLab, GitHub Actions, Jira, Maven, DBeaver, Claude Code]
+    used: { tr: "Etiqa, karar destek sistemi, kişisel projeler", en: "Etiqa, decision support system, personal projects" }
+  - group: { tr: Projelerde kullandıklarım, en: Also used in projects }
+    items: [C++, Qt 6, Kotlin, Jetpack Compose, ROS 2, OpenCV, Flask]
+    used:
+      tr: OpenPadBridge, WiFi Security Lab, denetim robotu, secure-flask-api
+      en: OpenPadBridge, WiFi Security Lab, inspection robot, secure-flask-api
+
+education:
+  - title: { tr: "OSTİM Teknik Üniversitesi, Yazılım Mühendisliği (İngilizce)", en: "OSTİM Technical University, BSc Software Engineering (in English)" }
+    period: { tr: "2022 – Ocak 2027 (beklenen)", en: "2022 – January 2027 (expected)" }
+    detail:
+      tr: GNO 3,15 / 4,00. Dört yıllık programı, hazırlık hariç, 3,5 yılda tamamlayarak bir dönem erken mezun oluyorum.
+      en: GPA 3.15 / 4.00. I finish the four-year programme in 3.5 years, prep year excluded, one semester early.
+  - title: { tr: "HSD Huawei Student Developer, Core Team üyesi", en: "HSD Huawei Student Developer, core team member" }
+    period: 2025 – 2026
+    detail:
+      tr: Proje ve teknoloji ekibinde etkinlik düzenledim, yapay zekâ ve yazılım atölyeleri için içerik hazırladım.
+      en: Helped run events in the project and technology team and prepared content for AI and software workshops.
+  - title: { tr: BTK Akademi sertifikaları, en: BTK Academy certificates }
+    detail:
+      tr: İleri Seviye Python ile Veri Analizi (64 saat), Python Programlama, STM32 ile Gömülü Yazılım Geliştirme.
+      en: Advanced Data Analysis with Python (64 hours), Python Programming, Embedded Software Development with STM32.
+  - title: { tr: "İngilizce, B2", en: "English, B2" }
+    detail:
+      tr: Lisans programımın dili İngilizce.
+      en: My degree programme is taught in English.
+
+contact:
+  tr: Junior bir yazılım rolü için arıyorsanız ya da projelerimden birini konuşmak isterseniz yazın.
+  en: If you are hiring for a junior software role, or want to talk through one of my projects, write to me.

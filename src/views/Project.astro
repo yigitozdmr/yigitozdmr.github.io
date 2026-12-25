@@ -1,0 +1,201 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Flow from '../components/Flow.astro';
+import { homePath, projectPath, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>;
+}
+const { lang, project } = Astro.props;
+const s = ui[lang];
+const { data } = project;
+const text = data[lang];
+const study = text.caseStudy!;
+const studies = (await getCollection('projects', (entry) => Boolean(entry.data.tr.caseStudy))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const next = studies[(studies.findIndex((entry) => entry.id === project.id) + 1) % studies.length].data[lang];
+---
+
+<Base
+  lang={lang}
+  title={`${text.title} | Yiğit Özdemir`}
+  description={text.summary}
+  paths={{ tr: projectPath('tr', data.tr.slug), en: projectPath('en', data.en.slug) }}
+  image={`${project.id}-${lang}`}
+  type="article"
+>
+  <article class="wrap">
+    <a class="back" href={`${homePath(lang)}#${s.ids.projects}`}>{s.back}</a>
+    <h1>{text.title}</h1>
+    {text.officialTitle && <p class="official">{text.officialTitle}</p>}
+    <div class="top">
+      <div>
+        <p class="summary">{text.summary}</p>
+        {
+          (data.repo || data.live) && (
+            <div class="actions">
+              {data.repo && <a class="button" href={data.repo}>{s.repo}</a>}
+              {data.live && <a class="button" href={data.live}>{s.live}</a>}
+            </div>
+          )
+        }
+      </div>
+      <dl class="facts">
+        {
+          text.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>{s.tech}</dt>
+          <dd>{data.tech.join(', ')}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <section class="part">
+      <h2>{s.problem}</h2>
+      <div class="prose">{study.problem.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </section>
+    <section class="part">
+      <h2>{s.solution}</h2>
+      <div class="prose">{study.solution.map((paragraph) => <p>{paragraph}</p>)}</div>
+      {
+        data.flow.length > 0 && (
+          <div class="diagram">
+            <h3>{s.flow}</h3>
+            <Flow lang={lang} lanes={data.flow} />
+          </div>
+        )
+      }
+    </section>
+    <section class="part">
+      <h2>{s.myRole}</h2>
+      <dl class="roles">
+        {
+          study.role.map((item) => (
+            <div>
+              <dt>{item.title}</dt>
+              <dd>{item.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+    <section class="part">
+      <h2>{s.result}</h2>
+      <div class="prose">{study.result.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </section>
+
+    <p class="next">{s.next}<a href={projectPath(lang, next.slug)}>{next.title}</a></p>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-block: 1.5rem 2rem;
+  }
+  .back {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+  h1 {
+    max-width: 18em;
+    margin-top: 1rem;
+    font-size: clamp(2rem, 1.3rem + 2.9vw, 3.4rem);
+    font-stretch: 116%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    overflow-wrap: break-word;
+  }
+  .official {
+    max-width: 48rem;
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem clamp(2rem, 5vw, 4.5rem);
+    margin-block: 2rem calc(var(--step) / 2);
+  }
+  .summary {
+    margin-bottom: 1.5rem;
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
+    line-height: 1.5;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+  dt {
+    font-weight: 700;
+  }
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 1rem 2rem;
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .part h2 {
+    font-size: 1.6rem;
+  }
+  .prose {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 42rem;
+  }
+  .diagram {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .diagram h3 {
+    margin-bottom: 1.1rem;
+    font-size: 1.2rem;
+  }
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.6rem 2.5rem;
+  }
+  .roles dt {
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+    line-height: 1.35;
+  }
+  .next {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .next a {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--ink);
+    font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem);
+    font-weight: 740;
+    font-stretch: 112%;
+    line-height: 1.2;
+  }
+  @media (max-width: 47.99rem) {
+    .top,
+    .part {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

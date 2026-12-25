@@ -1,0 +1,76 @@
+order: 3
+size: feature
+tech: [ROS 2 Humble, Python, OpenCV, Cartographer, Nav2, Gazebo]
+flow:
+  - steps:
+      - name: { tr: Haritalama, en: Mapping }
+        note: Cartographer SLAM
+        mine: true
+      - name: { tr: Konum ve rota, en: Position and route }
+        note: Nav2
+        mine: true
+      - name: { tr: Sızıntı tespiti, en: Leak detection }
+        note: { tr: "OpenCV, Gazebo’da", en: "OpenCV, in Gazebo" }
+        mine: true
+tr:
+  slug: otonom-denetim-robotu
+  title: Endüstriyel Otonom Denetim Robotu
+  highlights: [TÜBİTAK 2209-A desteği, "Hackathonda robotik kategorisi birinciliği"]
+  summary: >-
+    Tesisin haritasını kendi çıkaran, rotasını planlayan ve sızıntıları görüntü işlemeyle arayan
+    otonom mobil robot. TÜBİTAK 2209-A kapsamında destekleniyor.
+  facts:
+    - { label: Tür, value: "TÜBİTAK 2209-A projesi, ekip çalışması" }
+    - { label: Ortam, value: "ROS 2 Humble ve Gazebo simülasyonu" }
+    - { label: Durum, value: Devam ediyor }
+  caseStudy:
+    problem:
+      - >-
+        Endüstriyel tesislerde tehlikeli boru hatlarının sızıntı kontrolü, bu işi yerinde yapan insanlar için risk
+        taşıyor. Denetimi tesiste kendi başına dolaşabilen bir robotun yapması bu riski azaltabilir.
+    solution:
+      - >-
+        Robot, Cartographer SLAM ile bulunduğu alanın haritasını çıkarıyor. Nav2 bu harita üzerinde robotun konumunu
+        izliyor ve hedefe giden rotayı planlıyor.
+      - >-
+        Kamera görüntüsü OpenCV ile işleniyor ve sızıntıyı temsil eden işaretler aranıyor. Senaryo Gazebo
+        simülasyonunda sınanıyor.
+    role:
+      - title: Haritalama ve navigasyon
+        text: ROS 2 Humble üzerinde haritalama, konumlandırma ve rota planlama modüllerini geliştiriyorum.
+      - title: Görüntü işleme
+        text: OpenCV ve Gazebo ile sızıntı tespiti senaryosunu geliştiriyorum.
+    result:
+      - Proje TÜBİTAK 2209-A kapsamında destekleniyor.
+      - İlk sürümüyle üniversite hackathonunda robotik kategorisinde ekip olarak birinci olduk.
+en:
+  slug: autonomous-inspection-robot
+  title: Autonomous Industrial Inspection Robot
+  highlights: [TÜBİTAK 2209-A grant, Hackathon robotics category winner]
+  summary: >-
+    An autonomous mobile robot that maps a facility, plans its own route and looks for leaks with computer vision.
+    Supported by the TÜBİTAK 2209-A student research grant.
+  facts:
+    - { label: Type, value: "TÜBİTAK 2209-A research project, team work" }
+    - { label: Environment, value: "ROS 2 Humble and Gazebo simulation" }
+    - { label: Status, value: Ongoing }
+  caseStudy:
+    problem:
+      - >-
+        Checking hazardous pipelines for leaks in industrial facilities puts the people doing it at risk. A robot that
+        can move around the facility on its own could reduce that risk.
+    solution:
+      - >-
+        The robot maps its surroundings with Cartographer SLAM. Nav2 tracks the robot’s position on that map and plans
+        the route to a target.
+      - >-
+        Camera images are processed with OpenCV to look for markers that stand in for leaks. The scenario is tested in
+        a Gazebo simulation.
+    role:
+      - title: Mapping and navigation
+        text: I develop the mapping, localization and route planning modules on ROS 2 Humble.
+      - title: Computer vision
+        text: I develop the leak detection scenario with OpenCV and Gazebo.
+    result:
+      - The project is supported by the TÜBİTAK 2209-A programme.
+      - Its first version won the robotics category at a university hackathon, as a team.
