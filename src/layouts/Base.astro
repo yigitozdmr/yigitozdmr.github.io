@@ -20,7 +20,7 @@ interface Props {
 const { lang, title, description, paths, image, type = 'website' } = Astro.props;
 const profile = (await getEntry('profile', 'profile'))!.data;
 const abs = (path: string) => new URL(path, Astro.site).href;
-const imageUrl = abs(`/og/${image}.png`);
+const imageUrl = abs(`/og/${image}.jpg`);
 
 const person = {
   '@context': 'https://schema.org',
@@ -74,7 +74,7 @@ const person = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#f0f5f5" />
+    <meta name="theme-color" content="#04191f" />
     <script is:inline>
       // Runs before first paint so the page never flashes the wrong theme.
       (() => {
@@ -82,16 +82,12 @@ const person = {
         try {
           saved = localStorage.getItem('theme');
         } catch {}
-        const system = matchMedia('(prefers-color-scheme: dark)');
         const apply = (theme) => {
           document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#06181c' : '#f0f5f5';
+          document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#04191f' : '#edf4f1';
         };
-        const isTheme = (value) => value === 'dark' || value === 'light';
-        apply(isTheme(saved) ? saved : system.matches ? 'dark' : 'light');
-        system.addEventListener('change', (event) => {
-          if (!isTheme(saved)) apply(event.matches ? 'dark' : 'light');
-        });
+        // Night is the default: the robot's lidar is at its best in the dark.
+        apply(saved === 'light' ? 'light' : 'dark');
         window.toggleTheme = () => {
           saved = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
           apply(saved);
@@ -110,5 +106,8 @@ const person = {
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      import '../world/boot';
+    </script>
   </body>
 </html>

@@ -4,6 +4,9 @@ company: Etiqa Bilişim
 role: { tr: "Yazılım Geliştirici, uzun dönem staj", en: "Software Developer, long-term internship" }
 period: { tr: Temmuz – Aralık 2026, en: July – December 2026 }
 context: { tr: "Tam zamanlı, Ankara, hibrit", en: "Full-time, Ankara, hybrid" }
+sceneNote:
+  tr: Soldaki kulede 170 pencere ışık yakıyor. Her biri Etiqa’da yazdığım bir commit.
+  en: The tower on the left has 170 lit windows. Each one stands for a commit I wrote at Etiqa.
 points:
   tr:
     - >-

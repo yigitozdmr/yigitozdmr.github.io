@@ -1,0 +1,157 @@
+---
+/** A linear example model explained input by input. For a linear model, SHAP values are exactly weight × (value − mean). */
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = ui[lang].shap;
+const base = 58;
+const inputs = [
+  { min: 0, max: 10, step: 1, mean: 3, weight: 1.6, value: 8 },
+  { min: 1, max: 5, step: 1, mean: 3, weight: 5.5, value: 5 },
+  { min: 0, max: 100, step: 5, mean: 70, weight: 0.2, value: 45 },
+  { min: 0, max: 8, step: 1, mean: 2, weight: 1.3, value: 5 },
+  { min: 0, max: 120, step: 5, mean: 45, weight: -0.12, value: 75 },
+].map((input, i) => ({ ...input, ...s.inputs[i] }));
+---
+
+<fieldset class="demo" data-shap data-lang={lang} data-base={base}>
+  <legend>{s.title}</legend>
+  <ol>
+    {
+      inputs.map((input) => (
+        <li>
+          <label>
+            <span>{input.name}</span>
+            <output class="value" data-value />
+            <input type="range" min={input.min} max={input.max} step={input.step} value={input.value} data-mean={input.mean} data-weight={input.weight} data-unit={input.unit} />
+          </label>
+          <span class="track" aria-hidden="true"><i /></span>
+          <output class="effect" data-effect />
+        </li>
+      ))
+    }
+  </ol>
+  <p class="total">
+    <span>{s.average} <b>{base}</b></span>
+    <span>{s.result} <strong data-total aria-live="polite"></strong></span>
+  </p>
+  <p class="note">{s.note}</p>
+</fieldset>
+
+<script>
+  import { state, touch } from '../world/state';
+
+  /** Largest effect that fits on a bar's half. */
+  const REACH = 15;
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-shap]')) {
+    const { lang } = demo.dataset;
+    const base = Number(demo.dataset.base);
+    const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const signed = new Intl.NumberFormat(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: 'exceptZero' });
+    const percent = new Intl.NumberFormat(lang, { style: 'percent' });
+    const rows = [...demo.querySelectorAll('li')];
+    const draw = () => {
+      let level = base;
+      const effects = rows.map((row) => {
+        const input = row.querySelector('input')!;
+        const effect = (input.valueAsNumber - Number(input.dataset.mean)) * Number(input.dataset.weight);
+        const { unit } = input.dataset;
+        row.querySelector('[data-value]')!.textContent = unit === '%' ? percent.format(input.valueAsNumber / 100) : `${input.value} ${unit}`;
+        row.querySelector('[data-effect]')!.textContent = signed.format(effect).replace('-', '−');
+        const bar = row.querySelector<HTMLElement>('i')!;
+        bar.style.left = `${50 + (Math.min(0, effect) / REACH) * 50}%`;
+        bar.style.width = `${(Math.abs(effect) / REACH) * 50}%`;
+        bar.classList.toggle('down', effect < 0);
+        level += effect;
+        return effect;
+      });
+      demo.querySelector('[data-total]')!.textContent = number.format(level);
+      state.shap = [base, ...effects];
+      touch();
+    };
+    demo.addEventListener('input', draw);
+    draw();
+  }
+</script>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem 3.4rem;
+    gap: 0 1rem;
+    align-items: end;
+    padding-block: 0.45rem;
+  }
+  label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+  .value {
+    color: var(--soft);
+  }
+  input {
+    grid-column: 1 / -1;
+  }
+  .track {
+    position: relative;
+    height: 1.75rem;
+    background: linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
+  }
+  i {
+    position: absolute;
+    top: 0.5rem;
+    height: 0.75rem;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+    background: var(--amber);
+    transition: left 0.25s, width 0.25s, background-color 0.25s;
+  }
+  i.down {
+    border-radius: 4px 0 0 4px;
+    background: var(--blue);
+  }
+  .effect {
+    padding-bottom: 0.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+  strong {
+    margin-left: 0.4rem;
+    font-size: 2rem;
+    font-weight: 800;
+    font-stretch: 118%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  @media (max-width: 30rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr) 3.6rem;
+    }
+    label {
+      grid-column: 1 / -1;
+    }
+    .track {
+      height: 1.1rem;
+    }
+    i {
+      top: 0.15rem;
+    }
+  }
+</style>

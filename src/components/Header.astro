@@ -16,42 +16,56 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
 ---
 
 <header>
-  <div class="wrap bar">
-    <a class="home" href={homePath(lang)}><Bolt />Yiğit Özdemir</a>
-    <nav class="wide" aria-label={s.menu}>
-      {links.map((link) => <a href={link.href}>{link.label}</a>)}
-    </nav>
-    <a class="lang" href={paths ? paths[other] : homePath(other)} hreflang={other} lang={other}>{s.switchLang}</a>
-    <button class="icon theme" type="button" aria-label={s.theme} title={s.theme} onclick="toggleTheme()">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
-      </svg>
-    </button>
-    <button class="icon narrow" type="button" popovertarget="menu" aria-label={s.menu}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-      </svg>
-    </button>
-    <nav id="menu" popover aria-label={s.menu}>
-      {links.map((link) => <a href={link.href} onclick="this.parentElement.hidePopover()">{link.label}</a>)}
-    </nav>
-  </div>
+  <a class="home" href={homePath(lang)}><Bolt /><span>Yiğit Özdemir</span></a>
+  <nav class="wide" aria-label={s.menu}>
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <a class="lang" href={paths ? paths[other] : homePath(other)} hreflang={other} lang={other}>{s.switchLang}</a>
+  <button class="icon" type="button" aria-label={s.motion} title={s.motion} aria-pressed="false" data-motion-toggle>
+    <svg class="pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+      <rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>
+    </svg>
+    <svg class="play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+      <path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7z"></path>
+    </svg>
+  </button>
+  <button class="icon" type="button" aria-label={s.theme} title={s.theme} onclick="toggleTheme()">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <button class="icon narrow" type="button" popovertarget="menu" aria-label={s.menu}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <nav id="menu" popover aria-label={s.menu}>
+    {links.map((link) => <a href={link.href} onclick="this.parentElement.hidePopover()">{link.label}</a>)}
+  </nav>
 </header>
 
 <style>
   header {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 5;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-  }
-  .bar {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    min-height: 3.75rem;
+    gap: 0.25rem;
+    height: var(--header);
+    padding-inline: var(--gutter);
+    transition: opacity 0.35s;
+  }
+  /* Fades the page out underneath, so text never runs into the menu. */
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    z-index: -1;
+    background: linear-gradient(var(--bg) 35%, transparent);
+    opacity: 0.88;
+    pointer-events: none;
   }
   a {
     color: inherit;
@@ -67,8 +81,8 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
     gap: 0.45rem;
     margin-right: auto;
     padding-block: 0.6rem;
-    font-weight: 700;
-    font-stretch: 108%;
+    font-weight: 740;
+    font-stretch: 112%;
     white-space: nowrap;
   }
   .home :global(svg) {
@@ -80,7 +94,8 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
   }
   .wide a,
   .lang {
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem 0.8rem;
+    font-weight: 560;
   }
   .icon {
     display: grid;
@@ -89,35 +104,38 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
     height: 2.75rem;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: 0.6rem;
     background: none;
-    color: inherit;
     cursor: pointer;
   }
   .icon:hover {
     background: var(--node);
+  }
+  [aria-pressed='true'] .pause,
+  [aria-pressed='false'] .play {
+    display: none;
   }
   .narrow {
     display: none;
   }
   #menu {
     position: fixed;
-    inset: 3.75rem 0 auto;
+    inset: var(--header) 0 auto;
     width: 100%;
     margin: 0;
-    padding: 0.5rem var(--gutter) 1rem;
+    padding: 0.5rem var(--gutter) 1.25rem;
     border: 0;
-    border-bottom: 1px solid var(--line);
-    background: var(--paper);
+    background: var(--panel);
     color: var(--ink);
   }
   #menu a {
     display: block;
-    padding: 0.8rem 0;
-    font-size: 1.2rem;
-    font-weight: 620;
+    padding: 0.7rem 0;
+    font-size: 1.5rem;
+    font-weight: 740;
+    font-stretch: 114%;
   }
-  @media (max-width: 47.99rem) {
+  @media (max-width: 56.24rem) {
     .wide {
       display: none;
     }
@@ -125,9 +143,12 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
       display: grid;
       margin-right: -0.6rem;
     }
+    .icon {
+      width: 2.5rem;
+    }
   }
-  @media (max-width: 21.99rem) {
-    .home :global(svg) {
+  @media (max-width: 26rem) {
+    .home span {
       display: none;
     }
   }

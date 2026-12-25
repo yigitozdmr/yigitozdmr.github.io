@@ -1,5 +1,6 @@
 order: 1
-size: lead
+scene: shap
+demo: shap
 tech: [Python, FastAPI, SQLAlchemy, MySQL, pandas, SciPy, scikit-learn, SHAP, LLM API, React, GitHub Actions]
 flow:
   - title: { tr: Platform, en: Platform }

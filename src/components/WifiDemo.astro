@@ -1,0 +1,71 @@
+---
+/** Sample networks scored with the rules of WiFi Security Lab (docs/DECISIONS.md in that repository). */
+import { ui, type Lang } from '../i18n';
+import { riskColors } from '../world/risks';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = ui[lang].wifi;
+const scores = [100, 85, 35, 10, null];
+const colors = [riskColors.low, riskColors.improvable, riskColors.high, riskColors.critical, riskColors.unrated];
+---
+
+<fieldset class="demo">
+  <legend>{s.title}</legend>
+  <div class="choices" data-wifi>
+    {
+      s.networks.map((network, i) => (
+        <label>
+          <input type="radio" name="network" value={i} checked={i === 0} />
+          <i style={`background:${colors[i]}`} />
+          {network.name}
+        </label>
+      ))
+    }
+  </div>
+  <div class="answers" aria-live="polite">
+    {
+      s.networks.map((network, i) => (
+        <p hidden={i !== 0} data-answer>
+          <strong>{scores[i] ?? s.none}</strong>
+          <b>{network.risk}</b>
+          {network.why}
+        </p>
+      ))
+    }
+  </div>
+  <p class="note">{s.note}</p>
+</fieldset>
+
+<script>
+  import { state, touch } from '../world/state';
+
+  document.querySelector('[data-wifi]')?.addEventListener('change', (event) => {
+    state.network = Number((event.target as HTMLInputElement).value);
+    document.querySelectorAll<HTMLElement>('[data-answer]').forEach((answer, i) => (answer.hidden = i !== state.network));
+    touch();
+  });
+</script>
+
+<style>
+  i {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+  }
+  .answers {
+    min-height: 6.4rem;
+  }
+  strong {
+    display: block;
+    font-size: 2.6rem;
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 1.1;
+  }
+  b {
+    margin-right: 0.4rem;
+  }
+</style>

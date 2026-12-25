@@ -1,5 +1,6 @@
 order: 4
-size: row
+scene: gate
+demo: token
 tech: [Python, Flask, JWT, bcrypt, SQLite]
 repo: https://github.com/yigitozdmr/secure-flask-api
 tr:

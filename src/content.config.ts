@@ -41,8 +41,11 @@ const projects = defineCollection({
   schema: z
     .object({
       order: z.number(),
-      /** lead: the flagship panel, feature: text and diagram, row: one line in the list. */
-      size: z.enum(['lead', 'feature', 'row']),
+      /** Place in the 3D world. The names are in src/world/route.ts; "road" suits any project. */
+      scene: z.enum(['shap', 'facility', 'wifi', 'gate', 'road']).default('road'),
+      sceneNote: text.optional(),
+      /** Small interactive piece shown with the project on the home page. */
+      demo: z.enum(['shap', 'wifi', 'token']).optional(),
       tech: z.array(z.string()),
       repo: z.url().optional(),
       live: z.url().optional(),
@@ -64,6 +67,7 @@ const experience = defineCollection({
     role: text,
     period: text,
     context: text.optional(),
+    sceneNote: text.optional(),
     points: texts,
     flow: lane.optional(),
   }),
@@ -80,7 +84,8 @@ const profile = defineCollection({
     location: text,
     lead: text,
     description: text,
-    evidence: z.array(z.object({ title: text, detail: text, href: text })),
+    hello: z.object({ title: text, text: texts }),
+    highlights: z.array(z.object({ title: text, detail: text, href: text })),
     skills: z.array(z.object({ group: text, items: z.array(z.string()), used: text })),
     education: z.array(z.object({ title: text, detail: text, period: text.optional() })),
     contact: text,
