@@ -1,0 +1,394 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import portrait from '../assets/img/portrait.jpg';
+import Base from '../layouts/Base.astro';
+import EvidencePlot from '../components/EvidencePlot.astro';
+import Flow from '../components/Flow.astro';
+import { cvPath, homePath, projectPath, t, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = ui[lang];
+const profile = (await getEntry('profile', 'profile'))!.data;
+const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order;
+const projects = (await getCollection('projects')).sort(byOrder).map(({ data }) => data);
+const jobs = (await getCollection('experience')).sort(byOrder).map(({ data }) => data);
+const featured = projects.filter((project) => project.size !== 'row');
+const rows = projects.filter((project) => project.size === 'row');
+---
+
+<Base
+  lang={lang}
+  title={`${profile.name} | ${profile.role}`}
+  description={t(profile.description, lang)}
+  paths={{ tr: homePath('tr'), en: homePath('en') }}
+  image={`home-${lang}`}
+  type="profile"
+>
+  <div class="wrap hero">
+    <div class="intro">
+      <div class="who">
+        <Image src={portrait} alt={s.portrait} width={112} height={112} densities={[1, 2]} loading="eager" />
+        <div>
+          <h1>{profile.name}</h1>
+          <p class="role">{profile.role}</p>
+        </div>
+      </div>
+      <p class="lead">{t(profile.lead, lang)}</p>
+      <div class="actions">
+        <a class="button" href={cvPath} download>{s.cv}<small>{s.cvNote}</small></a>
+        <a href={profile.github}>GitHub</a>
+        <a href={profile.linkedin}>LinkedIn</a>
+      </div>
+    </div>
+    <EvidencePlot lang={lang} evidence={profile.evidence} email={profile.email} />
+  </div>
+
+  <section class="wrap section" id={s.ids.projects}>
+    <h2>{s.sections.projects}</h2>
+    {
+      featured.map((project) => {
+        const text = project[lang];
+        return (
+          <article class:list={['project', project.size]} id={text.slug}>
+            <div class="text">
+              <h3>{text.title}</h3>
+              <ul class="highlights">{text.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+              <p>{text.summary}</p>
+              <p class="tech">{project.tech.join(', ')}</p>
+              {(text.caseStudy || project.repo || project.live) && (
+                <div class="actions">
+                  {text.caseStudy && (
+                    <a href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
+                  )}
+                  {project.repo && <a href={project.repo}>{s.repo}</a>}
+                  {project.live && <a href={project.live}>{s.live}</a>}
+                </div>
+              )}
+            </div>
+            {project.flow.length > 0 && <Flow lang={lang} lanes={project.flow} />}
+          </article>
+        );
+      })
+    }
+    <h3 class="more">{s.moreProjects}</h3>
+    <ul class="rows">
+      {
+        rows.map((project) => {
+          const text = project[lang];
+          return (
+            <li id={text.slug}>
+              <h4>{text.title}</h4>
+              <div>
+                <p>{text.summary}</p>
+                <p class="tech">{project.tech.join(', ')}</p>
+              </div>
+              <div class="links">
+                {text.caseStudy && (
+                  <a href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
+                )}
+                {project.repo && <a href={project.repo} aria-label={`${s.repo}: ${text.title}`}>{s.repo}</a>}
+                {project.live && <a href={project.live} aria-label={`${s.live}: ${text.title}`}>{s.live}</a>}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="wrap section" id={s.ids.experience}>
+    <h2>{s.sections.experience}</h2>
+    <ol class="jobs">
+      {
+        jobs.map((job) => (
+          <li class={job.size}>
+            <div class="when">
+              <p>{t(job.period, lang)}</p>
+              {job.context && <p class="soft">{t(job.context, lang)}</p>}
+            </div>
+            <div>
+              <h3>{job.company}</h3>
+              <p class="position">{t(job.role, lang)}</p>
+              <ul>{job.points[lang].map((point) => <li>{point}</li>)}</ul>
+              {job.flow && <Flow lang={lang} lanes={[job.flow]} />}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap section" id={s.ids.skills}>
+    <h2>{s.sections.skills}</h2>
+    <dl class="skills">
+      {
+        profile.skills.map((group) => (
+          <div>
+            <dt>{t(group.group, lang)}</dt>
+            <dd>{group.items.join(', ')}</dd>
+            <dd class="soft"><span class="visually-hidden">{s.usedIn}: </span>{t(group.used, lang)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="wrap section" id={s.ids.education}>
+    <h2>{s.sections.education}</h2>
+    <ul class="education">
+      {
+        profile.education.map((item) => (
+          <li>
+            <h3>{t(item.title, lang)}</h3>
+            {item.period && <p class="soft">{t(item.period, lang)}</p>}
+            <p>{t(item.detail, lang)}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="contact" id={s.ids.contact}>
+    <div class="wrap section">
+      <h2>{s.sections.contact}</h2>
+      <p>{t(profile.contact, lang)}</p>
+      <p class="address"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+      <div class="actions">
+        <a class="button" href={cvPath} download>{s.cv}<small>{s.cvNote}</small></a>
+        <a href={profile.linkedin}>LinkedIn</a>
+        <a href={profile.github}>GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: clamp(1.5rem, 4.5vw, 3.5rem) calc(var(--step) / 2);
+  }
+  .who {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .who img {
+    border-radius: 6px;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 1.2rem + 3.3vw, 3.6rem);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .role {
+    margin-top: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  .lead {
+    max-width: 34rem;
+    margin-block: 1.1rem 1.4rem;
+  }
+  small {
+    margin-left: 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 450;
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .project.lead {
+    grid-template-columns: 1fr;
+    max-width: none;
+    margin: 0 0 1rem;
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    border: 0;
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .project.lead + .project {
+    border-top: 0;
+  }
+  .lead .text {
+    max-width: 46rem;
+  }
+  .lead h3 {
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  }
+  .text {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.5rem;
+    font-weight: 620;
+  }
+  .tech {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .more {
+    margin-block: 1.5rem 0.75rem;
+  }
+  .rows > li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    gap: 0.35rem 2rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .links {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.35rem;
+  }
+
+  .jobs > li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 0.5rem 2rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+  .when {
+    font-weight: 620;
+  }
+  .when .soft {
+    font-weight: 400;
+    font-size: 0.95rem;
+  }
+  .position {
+    margin-top: 0.2rem;
+    font-weight: 620;
+  }
+  .jobs ul {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 44rem;
+    margin-top: 0.75rem;
+  }
+  .main ul {
+    margin-bottom: 1.6rem;
+  }
+  .brief h3 {
+    font-size: 1.1rem;
+  }
+
+  .skills > div {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+    gap: 0.15rem 2rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 700;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .education {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem clamp(2rem, 5vw, 4.5rem);
+  }
+  .education h3 {
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+  .education p:last-child {
+    margin-top: 0.35rem;
+  }
+
+  .contact {
+    margin-top: calc(var(--step) / 2);
+    background: var(--surface);
+  }
+  .contact .section > h2 {
+    margin-bottom: 0.75rem;
+  }
+  .address {
+    margin-block: 0.75rem 1.5rem;
+    font-size: clamp(1.15rem, 0.7rem + 2.2vw, 2rem);
+    font-weight: 700;
+    font-stretch: 108%;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 63.99rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .who {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .project,
+    .rows > li,
+    .jobs > li,
+    .skills > div,
+    .education {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero {
+      gap: 1.75rem;
+    }
+    .who {
+      gap: 1rem;
+    }
+    .who img {
+      width: 4.75rem;
+      height: 4.75rem;
+    }
+    .role {
+      margin-top: 0.35rem;
+      font-size: 1.02rem;
+    }
+    .lead {
+      margin-block: 0.9rem 1rem;
+    }
+    .project.lead {
+      margin-inline: calc(-0.5 * var(--gutter));
+      margin-block: 0 1rem;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.25rem;
+    }
+    .links a {
+      padding-block: 0.4rem;
+    }
+  }
+</style>

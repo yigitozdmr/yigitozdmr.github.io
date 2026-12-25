@@ -1,0 +1,114 @@
+---
+import { getEntry } from 'astro:content';
+import latinFont from '../assets/fonts/archivo-latin.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { homePath, t, ui, type Lang } from '../i18n';
+import '../styles/global.css';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page in each language. Left out on the 404 page. */
+  paths?: { tr: string; en: string };
+  /** File name (without extension) of the share image under /og/. */
+  image: string;
+  type?: 'profile' | 'article' | 'website';
+}
+
+const { lang, title, description, paths, image, type = 'website' } = Astro.props;
+const profile = (await getEntry('profile', 'profile'))!.data;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const imageUrl = abs(`/og/${image}.png`);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.role,
+    description: t(profile.description, lang),
+    url: abs(homePath(lang)),
+    sameAs: [profile.github, profile.linkedin],
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'OSTİM Teknik Üniversitesi' },
+    knowsAbout: profile.skills.flatMap((group) => group.items),
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      paths ? (
+        <>
+          <link rel="canonical" href={abs(paths[lang])} />
+          <link rel="alternate" hreflang="tr" href={abs(paths.tr)} />
+          <link rel="alternate" hreflang="en" href={abs(paths.en)} />
+          <link rel="alternate" hreflang="x-default" href={abs(paths.tr)} />
+          <meta property="og:url" content={abs(paths[lang])} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={ui[lang].locale} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f0f5f5" />
+    <script is:inline>
+      // Runs before first paint so the page never flashes the wrong theme.
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const apply = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#06181c' : '#f0f5f5';
+        };
+        const isTheme = (value) => value === 'dark' || value === 'light';
+        apply(isTheme(saved) ? saved : system.matches ? 'dark' : 'light');
+        system.addEventListener('change', (event) => {
+          if (!isTheme(saved)) apply(event.matches ? 'dark' : 'light');
+        });
+        window.toggleTheme = () => {
+          saved = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          apply(saved);
+          try {
+            localStorage.setItem('theme', saved);
+          } catch {}
+        };
+      })();
+    </script>
+    {type === 'profile' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">{ui[lang].skip}</a>
+    <Header lang={lang} paths={paths} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

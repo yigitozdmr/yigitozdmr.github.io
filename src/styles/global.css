@@ -1,0 +1,197 @@
+@font-face {
+  font-family: Archivo;
+  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 88% 125%;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+2013-2026, U+2212;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('../assets/fonts/archivo-tr.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 88% 125%;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F;
+}
+
+/* Amber marks Yiğit's own work and evidence. It is never decoration. */
+:root {
+  color-scheme: light;
+  --paper: #f0f5f5;
+  --surface: #ffffff;
+  --node: #dde8e8;
+  --ink: #0a2429;
+  --ink-soft: #456065;
+  --line: #c6d5d6;
+  --amber: #f5a524;
+  --on-amber: #1d1400;
+  --link: #14606c;
+  --max: 74rem;
+  --gutter: clamp(1.25rem, 5vw, 3.5rem);
+  --step: clamp(4rem, 10vw, 7.5rem);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #06181c;
+  --surface: #0d252a;
+  --node: #19383e;
+  --ink: #e6f0f0;
+  --ink-soft: #9db5b8;
+  --line: #21434a;
+  --link: #8fd3dc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif;
+  font-synthesis: none;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 760;
+  font-stretch: 114%;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+}
+h3 {
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.wrap {
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: calc(var(--step) / 2);
+}
+.section > h2 {
+  margin-bottom: 1.75rem;
+}
+.soft {
+  color: var(--ink-soft);
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  color: var(--ink);
+  font-weight: 620;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.button.primary {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--on-amber);
+}
+.button.primary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.actions > a:not(.button) {
+  padding-block: 0.6rem;
+}
+
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}
+@media print {
+  header nav,
+  .theme,
+  .skip {
+    display: none !important;
+  }
+}

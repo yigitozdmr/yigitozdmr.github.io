@@ -1,0 +1,13 @@
+order: 3
+size: normal
+company: BEvES
+role: { tr: Yapay Zekâ ve Backend Geliştirici, en: AI and Backend Developer }
+period: { tr: Şubat – Mayıs 2026, en: February – May 2026 }
+context: { tr: "Erken aşama yapay zekâ girişimi, yarı zamanlı", en: "Early-stage AI startup, part-time" }
+points:
+  tr:
+    - Belgelerden yanıt getiren LLM/RAG tabanlı sohbet uygulamasını sıfırdan geliştirdim.
+    - Yapay zekâ uygulamalarının Python arka uç servislerini tasarladım ve entegre ettim.
+  en:
+    - I built an LLM/RAG chatbot that answers from documents, from scratch.
+    - I designed and integrated the Python backend services for AI applications.

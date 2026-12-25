@@ -1,0 +1,93 @@
+order: 5
+size: row
+tech: [Kotlin, Jetpack Compose, Hilt, Room]
+repo: https://github.com/yigitozdmr/WiFiSecurityLab
+flow:
+  - steps:
+      - name: { tr: Tarama, en: Scan }
+        note: { tr: Kullanıcı başlatır, en: Started by the user }
+        mine: true
+      - name: { tr: Sınıflandırma, en: Classification }
+        note: { tr: İlan edilen protokol, en: Advertised protocol }
+        mine: true
+      - name: { tr: Puan ve gerekçe, en: Score and reason }
+        note: { tr: Belirsizse puan yok, en: No score if unclear }
+        mine: true
+      - name: { tr: Geçmiş, en: History }
+        note: { tr: "İsteğe bağlı, yalnız toplam", en: "Opt-in, totals only" }
+        mine: true
+tr:
+  slug: wifi-security-lab
+  title: WiFi Security Lab
+  highlights: [Kişisel proje, Açık kaynak]
+  summary: >-
+    Çevredeki ağların korumasını değerlendiren ve her puanın gerekçesini gösteren, çevrimdışı çalışan Android uygulaması.
+  facts:
+    - { label: Tür, value: "Kişisel proje, tek geliştirici" }
+    - { label: Sürüm, value: "0.5.0, geliştirme sürüyor" }
+    - { label: Platform, value: Android 8.0 ve üzeri }
+  caseStudy:
+    problem:
+      - >-
+        Bir Wi-Fi ağının güvenli olup olmadığını listedeki kilit simgesinden anlamak zor. Kullanıcıya bir puan vermek de
+        yetmiyor, puanın nereden geldiğini görmesi gerekiyor.
+      - >-
+        Bunu yapan uygulamanın kendisi de çevredeki ağlar ve parolalar gibi hassas verilere dokunuyor.
+    solution:
+      - >-
+        Uygulama erişim noktalarının ilan ettiği protokolü sınıflandırıyor, puanı gerekçesi ve öneriyle birlikte
+        gösteriyor. Protokol belirsizse puan üretmiyor.
+      - >-
+        Her şey cihazda çalışıyor, internet izni yok. Tarama geçmişi varsayılan olarak kapalı. Açıldığında yalnızca zaman
+        ve toplu sayılar saklanıyor, ağ kimlikleri kaydedilmiyor.
+    role:
+      - title: Test edilebilir analiz
+        text: Puanlama kurallarını Android’den bağımsız bir katmanda tuttum. Böylece kurallar cihaz olmadan test ediliyor.
+      - title: Gizlilik kararları
+        text: >-
+          Kayıt tercihini ve özetleri aynı veritabanı işleminde yönettim. Kullanıcı geçmişi kapattığında kayıtlar da siliniyor.
+      - title: Parola laboratuvarı
+        text: >-
+          Örnek parolalardaki kalıpları yerelde inceleyen ve güvenli rastgele parola üreten ekranı geliştirdim. Ekrandan
+          çıkıldığında girdi temizleniyor.
+    result:
+      - 27 birim testi ve 11 cihaz testi geçiyor. Cihaz testleri Android 8.0 ve güncel Android emülatörlerinde çalıştırıldı.
+      - Sekiz aşamalı yol haritasının ilk beşi tamamlandı.
+en:
+  slug: wifi-security-lab
+  title: WiFi Security Lab
+  highlights: [Personal project, Open source]
+  summary: >-
+    An offline Android app that rates how well nearby networks are protected and shows the reason behind every score.
+  facts:
+    - { label: Type, value: "Personal project, sole developer" }
+    - { label: Version, value: "0.5.0, in development" }
+    - { label: Platform, value: Android 8.0 and later }
+  caseStudy:
+    problem:
+      - >-
+        The padlock icon in a network list says little about how secure a Wi-Fi network is. A score alone is not enough
+        either: people need to see where it comes from.
+      - >-
+        An app that does this also touches sensitive data itself, such as nearby networks and passwords.
+    solution:
+      - >-
+        The app classifies the protocol each access point advertises and shows the score with its reason and a
+        recommendation. When the protocol is unclear, it gives no score.
+      - >-
+        Everything runs on the device, with no internet permission. Scan history is off by default. When it is on, only
+        the time and totals are stored, never network identifiers.
+    role:
+      - title: Testable analysis
+        text: I kept the scoring rules in a layer that does not depend on Android, so they can be tested without a device.
+      - title: Privacy decisions
+        text: >-
+          The history preference and the summaries are handled in the same database transaction. Turning history off also
+          deletes the records.
+      - title: Password lab
+        text: >-
+          I built a screen that inspects patterns in sample passwords locally and generates secure random ones. Leaving
+          the screen clears the input.
+    result:
+      - 27 unit tests and 11 device tests pass. The device tests ran on Android 8.0 and current Android emulators.
+      - The first five of eight roadmap stages are complete.

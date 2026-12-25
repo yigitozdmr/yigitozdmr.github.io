@@ -1,0 +1,139 @@
+order: 1
+size: lead
+tech: [Python, FastAPI, SQLAlchemy, MySQL, pandas, SciPy, scikit-learn, SHAP, LLM API, React, GitHub Actions]
+flow:
+  - title: { tr: Platform, en: Platform }
+    steps:
+      - name: { tr: Günlük rapor, en: Daily report }
+        note: { tr: Öğrenci yazar, en: Written by the student }
+      - name: { tr: İş yeri onayı, en: Workplace approval }
+        note: { tr: Firma haftalık inceler, en: Reviewed weekly by the company }
+      - name: { tr: Danışman onayı, en: Advisor approval }
+        note: { tr: Son karar danışmanda, en: The advisor has the final say }
+      - name: { tr: Anketler, en: Surveys }
+        note: { tr: Karar destek modülünü besler, en: Feed the decision support module }
+  - title: { tr: Karar destek modülü, en: Decision support module }
+    steps:
+      - name: { tr: Güvenirlik ve geçerlik, en: Reliability and validity }
+        note: Cronbach α, KMO, Bartlett, PCA
+        mine: true
+      - name: { tr: Grup karşılaştırmaları, en: Group comparisons }
+        note: Wilcoxon, Mann–Whitney U, Kruskal–Wallis
+        mine: true
+      - name: { tr: Model karşılaştırma, en: Model comparison }
+        note: { tr: "5×10 çapraz doğrulama", en: "5×10 cross-validation" }
+        mine: true
+      - name: { tr: SHAP açıklaması, en: SHAP explanation }
+        note: { tr: Sonucu hangi değişken etkiledi, en: Which variables drove the result }
+tr:
+  slug: karar-destek-sistemi
+  title: İş Yeri Eğitiminde Karar Destek Sistemi
+  officialTitle: İş Yeri Eğitiminde Tahmine Dayalı ve Açıklanabilir Karar Destek Sistemi
+  highlights: [HAVELSAN SUIT 2026–2027 kabulü, "BAP projesi, BAP202602", Bitirme projesi]
+  summary: >-
+    Üniversitenin iş yeri uygulaması sürecini dört kullanıcı rolü için uçtan uca dijitalleştiren web platformu
+    ve üzerine kurulan karar destek modülü. Modül anket verisini istatistik ve makine öğrenmesiyle analiz ediyor,
+    sonuçları SHAP ile açıklıyor.
+  facts:
+    - { label: Dönem, value: "Nisan 2026 – devam ediyor" }
+    - { label: Tür, value: "Bitirme projesi ve BAP projesi (BAP202602), ekip çalışması" }
+    - { label: Kurum, value: OSTİM Teknik Üniversitesi }
+    - { label: Durum, value: "Platform canlı ortamda, geliştirme sürüyor" }
+  caseStudy:
+    problem:
+      - >-
+        İş yeri uygulaması öğrenciyi, danışmanı, firmayı ve yöneticiyi aynı anda ilgilendiriyor. Günlük raporların,
+        onayların, belgelerin ve anketlerin dört tarafın da izleyebildiği tek bir akışta toplanması gerekiyor.
+      - >-
+        Toplanan anketlerin karara dönüşmesi ise ayrı bir iş. Ölçeğin güvenilir olup olmadığını, öğrencinin süreçte
+        gerçekten değişip değişmediğini ve bir tahminin neye dayandığını gösterebilmek gerekiyor.
+    solution:
+      - >-
+        Platform FastAPI, SQLAlchemy ve MySQL üzerinde çalışıyor. Her rolün kendi paneli var ve raporlar önce iş yerinin,
+        sonra danışmanın onayından geçiyor.
+      - >-
+        Karar destek modülü anketleri önce güvenirlik ve geçerlik analizinden geçiriyor, ardından ön ve son testleri ve
+        alt grupları karşılaştırıyor. Lojistik regresyon ile random forest aynı koşullarda sınanıyor, SHAP da
+        sonucu hangi değişkenlerin etkilediğini gösteriyor.
+    role:
+      - title: İstatistik motoru
+        text: >-
+          Güvenirlik ve geçerlik analizlerini (Cronbach alfa, KMO, Bartlett, PCA), Holm düzeltmeli Wilcoxon ön/son test
+          karşılaştırmalarını ve Mann–Whitney U, Kruskal–Wallis, Spearman alt grup analizlerini pandas ve SciPy ile geliştirdim.
+      - title: Veri sızıntısı olmadan model karşılaştırma
+        text: >-
+          Modelleri tekrarlı tabakalı 5×10 çapraz doğrulamayla ROC-AUC, dengeli doğruluk ve F1 üzerinden karşılaştırdım.
+          Ön işleme her katmanda yalnızca eğitim verisinden öğreniyor. Böylece test verisi skoru şişirmiyor.
+      - title: Uzun analizler için iş yürütücüsü
+        text: >-
+          Model eğitimini web worker’larından ayırdım. Lease ve heartbeat kullanan SQLite tabanlı yürütücü sayesinde
+          uzun analizler API isteklerini bloklamıyor.
+      - title: Belge erişim güvenliği
+        text: >-
+          Dosya indirmedeki yetkilendirme açığını rol tabanlı ve kayıt düzeyinde kontrollerle kapattım.
+      - title: Takip ve onay ekranları
+        text: >-
+          Yönetici için iş yeri takip panelini, toplu tamamlamayı ve filtreli Excel dışa aktarmayı geliştirdim. Danışman
+          onay ekranına sunucu taraflı sayfalama ekledim.
+      - title: İki dilli arayüz
+        text: >-
+          Beş ayrı Türkçe/İngilizce sözlüğü tek kaynakta birleştirdim. Çevrilmemiş metin kaldığında test başarısız oluyor.
+    result:
+      - Proje HAVELSAN SUIT 2026–2027 programına kabul edildi.
+      - Platform canlı ortamda çalışıyor, karar destek modülünün geliştirilmesi sürüyor.
+en:
+  slug: decision-support-system
+  title: Decision Support System for Workplace Training
+  officialTitle: Predictive and Explainable Decision Support System for Workplace Training
+  highlights: [HAVELSAN SUIT 2026–2027 programme, "University research project, BAP202602", Graduation project]
+  summary: >-
+    A web platform that takes the university’s workplace training process online for four user roles, and a decision
+    support module built on top of it. The module analyses survey data with statistics and machine learning and explains
+    the results with SHAP.
+  facts:
+    - { label: Period, value: "April 2026 – ongoing" }
+    - { label: Type, value: "Graduation project and university research project (BAP202602), team work" }
+    - { label: Institution, value: OSTİM Technical University }
+    - { label: Status, value: "Platform in production, development continues" }
+  caseStudy:
+    problem:
+      - >-
+        Workplace training involves the student, the advisor, the company and the administrator at the same time. Daily
+        reports, approvals, documents and surveys need to sit in one flow that all four sides can follow.
+      - >-
+        Turning the collected surveys into decisions is a separate job. It takes showing whether the scale is reliable,
+        whether students really changed during the training, and what a prediction is based on.
+    solution:
+      - >-
+        The platform runs on FastAPI, SQLAlchemy and MySQL. Each role has its own panel, and reports go through the
+        workplace first and the advisor second.
+      - >-
+        The decision support module checks surveys for reliability and validity, then compares pre-tests, post-tests and
+        subgroups. Logistic regression and random forest are tested under the same conditions, and SHAP shows which
+        variables drove the result.
+    role:
+      - title: Statistics engine
+        text: >-
+          I built the reliability and validity analyses (Cronbach’s alpha, KMO, Bartlett, PCA), Holm-corrected Wilcoxon
+          pre/post comparisons, and Mann–Whitney U, Kruskal–Wallis and Spearman subgroup analyses with pandas and SciPy.
+      - title: Model comparison without data leakage
+        text: >-
+          I compared models with repeated stratified 5×10 cross-validation on ROC-AUC, balanced accuracy and F1.
+          Preprocessing learns only from the training data in each fold, so test data cannot inflate the score.
+      - title: Job runner for long analyses
+        text: >-
+          I moved model training out of the web workers. A SQLite-based runner with leases and heartbeats keeps long
+          analyses from blocking API requests.
+      - title: Secure document access
+        text: >-
+          I closed an authorization gap in file downloads with role-based, record-level checks.
+      - title: Tracking and approval screens
+        text: >-
+          I built the administrator’s workplace tracking panel, bulk completion and filtered Excel export, and added
+          server-side pagination to the advisor’s approval screen.
+      - title: Bilingual interface
+        text: >-
+          I merged five separate Turkish/English dictionaries into one source. A test fails when any text is left untranslated.
+    result:
+      - The project was accepted to the HAVELSAN SUIT 2026–2027 programme.
+      - The platform is in production, and work on the decision support module continues.
