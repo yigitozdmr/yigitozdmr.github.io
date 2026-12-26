@@ -294,8 +294,19 @@ const s = ui[lang].drive;
     border-top: 2px solid var(--line);
   }
   .bar {
-    padding: 0.9rem var(--gutter);
-    border-top: 2px solid var(--line);
+    padding: 0.5rem var(--gutter);
+    border-top: 1px solid var(--line);
+  }
+  .bar .button {
+    gap: 0.5rem;
+    min-height: 2.1rem;
+    padding: 0.25rem 0.8rem;
+    border-radius: 0.55rem;
+    font-size: 0.92rem;
+  }
+  .bar kbd {
+    padding: 0 0.35rem;
+    border-width: 1px;
   }
   dl {
     display: flex;
@@ -336,6 +347,11 @@ const s = ui[lang].drive;
     }
     .touch {
       display: inline;
+    }
+    /* Fingers need more room than a pointer. */
+    .bar .button {
+      min-height: 2.6rem;
+      padding-inline: 1rem;
     }
     .pad {
       position: absolute;
