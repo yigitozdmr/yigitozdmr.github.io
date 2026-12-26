@@ -20,6 +20,7 @@ const links = (['projects', 'experience', 'skills', 'contact'] as const).map((ke
   <nav class="wide" aria-label={s.menu}>
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
+  <slot name="drive" />
   <a class="lang" href={paths ? paths[other] : homePath(other)} hreflang={other} lang={other}>{s.switchLang}</a>
   <button class="icon" type="button" aria-label={s.motion} title={s.motion} aria-pressed="false" data-motion-toggle>
     <svg class="pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">

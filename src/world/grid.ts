@@ -68,6 +68,22 @@ export class Grid {
     return true;
   }
 
+  /** The mapped cells as text, one bit per cell. */
+  pack(): string {
+    const bits = new Uint8Array(Math.ceil(this.seen.length / 8));
+    this.seen.forEach((value, i) => value > 100 && (bits[i >> 3] |= 1 << (i & 7)));
+    let text = '';
+    for (const byte of bits) text += String.fromCharCode(byte);
+    return btoa(text);
+  }
+
+  /** Adds the cells of an earlier `pack` to the map. Text from another map is ignored. */
+  unpack(packed: string): void {
+    const text = atob(packed);
+    if (text.length !== Math.ceil(this.seen.length / 8)) return;
+    for (let i = 0; i < this.seen.length; i++) if (text.charCodeAt(i >> 3) & (1 << (i & 7))) this.seen[i] = 255;
+  }
+
   explored(): number {
     let n = 0;
     for (const value of this.seen) if (value > 100) n++;

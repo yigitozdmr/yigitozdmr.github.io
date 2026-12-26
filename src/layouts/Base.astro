@@ -101,7 +101,7 @@ const person = {
   </head>
   <body>
     <a class="skip" href="#content">{ui[lang].skip}</a>
-    <Header lang={lang} paths={paths} />
+    <Header lang={lang} paths={paths}><slot name="drive" slot="drive" /></Header>
     <main id="content">
       <slot />
     </main>

@@ -26,6 +26,7 @@ import { Letters } from './letters';
 import { Robot } from './robot';
 import { isScene, LEAK_REACH, leaks as leakSpots, roadAt, roadGap, roadNear, type SceneName, type Stop, stops } from './route';
 import { state } from './state';
+import { loadTrip, saveTrip } from './trip';
 
 const FOV = 40;
 const TAN = Math.tan((FOV / 2) * (Math.PI / 180));
@@ -55,6 +56,16 @@ interface Frame {
   /** Where on the screen the target sits, as fractions. */
   at: Vector2;
   road: number;
+}
+
+/** Sent to the page on every frame of a drive, as the detail of `world:drive`. */
+export interface DriveDetail {
+  found: number;
+  total: number;
+  nearest: SceneName;
+  /** Near enough to look into the place. */
+  close: boolean;
+  explored: number;
 }
 
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -264,7 +275,8 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
   let restless = 0;
   let wait = 0.35;
   let driver: Driver | null = null;
-  let found = 0;
+  /** Where the visitor left the robot. The next drive goes on from there. */
+  let parked: { x: number; z: number; heading: number } | null = null;
   const pulse = new Pulse(grid, PULSE_RANGE);
   const position = new Vector3();
   const look = new Vector3();
@@ -339,6 +351,8 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
     driver = null;
     restless = 0;
     robot.y = 0;
+    parked = { x: robot.x, z: robot.z, heading: robot.heading };
+    progress = progressAt(window.scrollY);
     back = 0;
     from.position.copy(position);
     from.look.copy(look);
@@ -348,8 +362,19 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
   function drive(dt: number): void {
     if (!driver) {
       driver = new Driver(robot, grid, document.querySelector('[data-pad]'));
-      robot.heading = roadAt(roadNear(robot.x, robot.z)).heading;
-      canvas.focus();
+      if (parked) Object.assign(robot, parked);
+      else robot.heading = roadAt(roadNear(robot.x, robot.z)).heading;
+      intro = 1;
+    }
+    driver.wait(Boolean(state.reading));
+    if (state.reading) {
+      // The robot waits; the camera shows the scene the way the page does.
+      const frame = frames[names.indexOf(state.reading)];
+      const k = state.still ? 1 : 1 - Math.exp(-dt * 3);
+      position.lerp(frame.position, k);
+      look.lerp(frame.look, k);
+      at.lerp(frame.at, k);
+      return;
     }
     driver.update(Math.min(dt, 0.06));
     const ground = height3(robot.x, robot.z, roadGap(robot.x, robot.z));
@@ -365,18 +390,22 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
     leaks.forEach((leak) => {
       if (!leak.visible || Math.hypot(leak.position.x - robot.x, leak.position.z - robot.z) > LEAK_REACH) return;
       leak.visible = false;
-      found++;
       robot.cheer();
     });
-    let nearest: SceneName | '' = '';
-    let gap = 26;
+    let nearest = names[0];
+    let gap = Infinity;
     names.forEach((name) => {
-      if (name === 'home' || name === 'hello' || name === 'road') return;
       const { target, robot: spot } = stops[name];
       const d = Math.min(Math.hypot(target[0] - robot.x, target[2] - robot.z), Math.hypot(spot[0] - robot.x, spot[1] - robot.z));
       if (d < gap) [gap, nearest] = [d, name];
     });
-    const detail = { found, total: leaks.length, near: nearest, explored: grid.explored() };
+    const detail: DriveDetail = {
+      found: leaks.filter((leak) => !leak.visible).length,
+      total: leaks.length,
+      nearest,
+      close: gap < 26,
+      explored: grid.explored(),
+    };
     window.dispatchEvent(new CustomEvent('world:drive', { detail }));
   }
 
@@ -437,7 +466,7 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
     leaks.forEach((leak, i) => leak.scale.setScalar(1 + (state.still ? 0 : Math.sin(time * 3.4 + i) * 0.22)));
 
     // The camera leans a little towards the pointer.
-    if (!state.still && !state.driving) sway.lerp(pointer, 1 - Math.exp(-dt * 2.6));
+    if (!state.still && (!state.driving || state.reading)) sway.lerp(pointer, 1 - Math.exp(-dt * 2.6));
     else sway.set(0, 0);
     const distance = position.distanceTo(look);
     const onLetters = Math.max(0, 1 - progress * 4);
@@ -546,6 +575,17 @@ export async function createWorld(canvas: HTMLCanvasElement): Promise<void> {
     { passive: true },
   );
   new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting)).observe(canvas);
+  // A drive goes on after a visit to another page.
+  const trip = loadTrip();
+  if (trip) {
+    parked = { x: trip.x, z: trip.z, heading: trip.heading };
+    grid.unpack(trip.seen);
+    leaks.forEach((leak, i) => (leak.visible = !trip.found.includes(i)));
+  }
+  window.addEventListener('pagehide', () => {
+    const { x, z, heading } = driver ? robot : (parked ?? robot);
+    if (driver || parked) saveTrip({ x, z, heading, seen: grid.pack(), found: leaks.flatMap((leak, i) => (leak.visible ? [] : [i])) });
+  });
   canvas.addEventListener('webglcontextlost', () => root.removeAttribute('data-world'));
 
   layout();

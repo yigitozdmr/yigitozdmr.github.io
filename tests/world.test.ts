@@ -39,6 +39,21 @@ test('pulse: maps what it crosses and leaves a shadow behind walls', () => {
   assert.deepEqual(grid.seen, before);
 });
 
+test('grid: a packed map comes back the same, and text from another map is ignored', () => {
+  const grid = square();
+  const pulse = new Pulse(grid, 15);
+  pulse.start(3, -4);
+  pulse.grow(100);
+  const copy = square();
+  copy.unpack(grid.pack());
+  assert.ok(grid.explored() > 0.1);
+  assert.equal(copy.explored(), grid.explored());
+  assert.equal(copy.pack(), grid.pack());
+  const other = new Grid(0, 0, 10, 10, 0.5);
+  other.unpack(grid.pack());
+  assert.equal(other.explored(), 0);
+});
+
 test('road: even, clamped, and roadNear is the inverse of roadAt', () => {
   assert.deepEqual([roadAt(-5).x, roadAt(-5).z], [...roadPoints[0]]);
   assert.deepEqual([roadAt(1e6).x, roadAt(1e6).z], [...roadPoints[roadPoints.length - 1]]);

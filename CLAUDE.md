@@ -40,6 +40,11 @@ yazılımla çizdiği için yavaştır, sahnenin oturmasını birkaç saniye bek
 - Dünyanın çoğu nokta bulutudur (`cloud.ts`). Noktalar, `grid.ts`'teki haritada robotun lidarı o hücreyi görünce parlar.
 - `landmarks.ts` sahnelerdeki yapılar, `robot.ts` robot, `letters.ts` ilk ekrandaki isim, `drive.ts` sürüş.
 - Demolar `state.ts` üzerinden dünyayla konuşur: değeri yaz, `touch()` çağır.
+- **Sürüş hiçbir yerde baştan başlamaz.** Robot nerede bırakıldıysa oradan devam eder. `DriveHud.astro` sürüş ekranı ve
+  okuma panelidir: bir yere yaklaşınca bölümün kendi `.copy` öğesi panele taşınır (demo çalışmaya devam eder), altına
+  `CaseStudy.astro` eklenir; kapanınca metin yerine döner. "Siteye dön", sayfayı robotun vardığı bölümde açar.
+- `trip.ts` sürüşü sekme boyunca saklar (`sessionStorage`): konum, bulunan sızıntılar, harita. Proje sayfalarındaki
+  "Sürmeye devam et" (`DriveLink.astro`) ve tarayıcının geri düğmesi bununla kaldığı yerden sürdürür.
 - `grid.ts` ve `route.ts` tarayıcı ve three.js olmadan çalışır; testler bunları doğrudan içe aktarır. Böyle kalsınlar.
 - Yavaş cihazda önce çözünürlük, sonra nokta sayısı kendiliğinden düşer (`watch`).
 - **three.js sürümü sabit** (`0.187.0`): yükseltince bütün sahneleri yeniden gözden geçir.
