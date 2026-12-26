@@ -3,6 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import portrait from '../assets/img/portrait.jpg';
 import Base from '../layouts/Base.astro';
+import CaseStudy from '../components/CaseStudy.astro';
 import DriveHud from '../components/DriveHud.astro';
 import ShapDemo from '../components/ShapDemo.astro';
 import TokenDemo from '../components/TokenDemo.astro';
@@ -20,11 +21,12 @@ const projects = (await getCollection('projects')).sort(byOrder).map(({ data }) 
 const jobs = (await getCollection('experience')).sort(byOrder).map(({ data }) => data);
 const demos = { shap: ShapDemo, wifi: WifiDemo, token: TokenDemo };
 const places = Object.fromEntries(
-  projects.map((project) => [project.scene, { title: project[lang].title, href: `#${project[lang].slug}` }]),
+  projects.map((project) => [project.scene, project[lang].title]),
 );
-places.city = places.avenue = { title: s.sections.experience, href: `#${s.ids.experience}` };
-places.sky = { title: s.sections.skills, href: `#${s.ids.skills}` };
-places.mail = { title: s.sections.contact, href: `#${s.ids.contact}` };
+places.city = places.avenue = s.sections.experience;
+places.sky = s.sections.skills;
+places.campus = s.sections.education;
+places.mail = s.sections.contact;
 ---
 
 <Base
@@ -35,6 +37,7 @@ places.mail = { title: s.sections.contact, href: `#${s.ids.contact}` };
   image={`home-${lang}`}
   type="profile"
 >
+  <button slot="drive" class="button primary pill" type="button" data-drive-again hidden>{s.drive.start}</button>
   <div class="world fixed" aria-hidden="true"><canvas data-world-canvas tabindex="-1"></canvas></div>
   <div class="scrim left" aria-hidden="true"></div>
   <div class="scrim right" aria-hidden="true"></div>
@@ -94,7 +97,7 @@ places.mail = { title: s.sections.contact, href: `#${s.ids.contact}` };
               {(text.caseStudy || project.repo || project.live) && (
                 <div class="actions">
                   {text.caseStudy && (
-                    <a class="button" href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
+                    <a class="button" data-case href={projectPath(lang, text.slug)} aria-label={`${s.readCase}: ${text.title}`}>{s.readCase}</a>
                   )}
                   {project.repo && <a href={project.repo} aria-label={`${s.repo}: ${text.title}`}>{s.repo}</a>}
                   {project.live && <a href={project.live} aria-label={`${s.live}: ${text.title}`}>{s.live}</a>}
@@ -175,7 +178,13 @@ places.mail = { title: s.sections.contact, href: `#${s.ids.contact}` };
     </div>
   </section>
 
-  <DriveHud lang={lang} places={places} />
+  <DriveHud lang={lang} places={places}>
+    {
+      projects
+        .filter((project) => project[lang].caseStudy)
+        .map((project) => <template data-study={project.scene}><CaseStudy lang={lang} data={project} /></template>)
+    }
+  </DriveHud>
 </Base>
 
 <script>

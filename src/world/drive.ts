@@ -10,6 +10,8 @@ export class Driver {
   private readonly keys = new Set<string>();
   private stick = { x: 0, y: 0 };
   private speed = 0;
+  /** While waiting, the keys belong to the page. */
+  private waiting = false;
   private readonly robot: Robot;
   private readonly grid: Grid;
   private readonly stop: AbortController;
@@ -23,7 +25,7 @@ export class Driver {
     window.addEventListener(
       'keydown',
       (event) => {
-        if (!used.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (this.waiting || !used.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         this.keys.add(event.code);
       },
@@ -51,6 +53,15 @@ export class Driver {
     pad.addEventListener('pointermove', (event) => pad.hasPointerCapture(event.pointerId) && move(event), { signal });
     pad.addEventListener('pointerup', release, { signal });
     pad.addEventListener('pointercancel', release, { signal });
+  }
+
+  /** The robot stands still while the visitor reads. */
+  wait(waiting: boolean): void {
+    if (waiting === this.waiting) return;
+    this.waiting = waiting;
+    this.keys.clear();
+    this.stick = { x: 0, y: 0 };
+    this.speed = this.robot.speed = 0;
   }
 
   dispose(): void {

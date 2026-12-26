@@ -182,6 +182,27 @@ svg {
   background: var(--ink);
   color: var(--bg);
 }
+/* Starts or continues a drive from anywhere: in the header, or in the corner where the header has no room. */
+.pill {
+  min-height: 2.5rem;
+  margin-right: 0.75rem;
+  padding: 0.4rem 1rem;
+  white-space: nowrap;
+}
+@media (max-width: 69.99rem) {
+  .pill {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 1.25rem;
+    min-height: 2.9rem;
+    margin: 0;
+    padding: 0.6rem 1.25rem;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  body:has(.pill:not([hidden])) footer {
+    padding-bottom: 5.5rem;
+  }
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,0 +1,31 @@
+---
+/** On a project's own page: back to the home page, straight into driving. */
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  href: string;
+}
+const { lang, href } = Astro.props;
+const s = ui[lang].drive;
+---
+
+<a class="button primary pill" href={href} data-drive-link data-resume={s.resume} hidden>{s.start}</a>
+
+<script>
+  import { loadTrip, planDrive } from '../world/trip';
+
+  const link = document.querySelector<HTMLElement>('[data-drive-link]')!;
+  const root = document.documentElement;
+  // Driving needs the 3D world, so the link waits for it.
+  const show = () => {
+    link.hidden = root.dataset.world !== 'on';
+    if (loadTrip()) link.textContent = link.dataset.resume!;
+  };
+  new MutationObserver(show).observe(root, { attributeFilter: ['data-world'] });
+  window.addEventListener('pageshow', show);
+  show();
+  link.addEventListener('click', (event) => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) planDrive('asked');
+  });
+</script>

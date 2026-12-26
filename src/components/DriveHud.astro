@@ -1,80 +1,191 @@
 ---
-/** Shown while the visitor drives the robot. The page itself is hidden and inert during that time. */
+/**
+ * Shown while the visitor drives the robot. The page itself is hidden and inert during that time.
+ * Near a place, its text can be opened in a panel (the reader); closing it goes on with the drive.
+ * The page brings two buttons: `data-drive-start` on the first screen and `data-drive-again` for everywhere else.
+ * The slot holds the case studies, as <template data-study="scene name">.
+ */
 import { ui, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  /** Scene name → the section it belongs to. */
-  places: Record<string, { title: string; href: string }>;
+  /** Scene name → title of the section it belongs to. */
+  places: Record<string, string>;
 }
 const { lang, places } = Astro.props;
 const s = ui[lang].drive;
 ---
 
-<div class="hud" data-hud hidden role="region" aria-label={s.title} data-places={JSON.stringify(places)} data-done={s.done}>
+<div class="hud" data-hud hidden role="region" tabindex="-1" aria-label={s.title} data-places={JSON.stringify(places)} data-done={s.done} data-resume={s.resume}>
   <div class="top">
     <p class="help"><span class="keys">{s.keys}</span><span class="touch">{s.touch}</span></p>
-    <button class="button primary" type="button" data-drive-stop>{s.exit}</button>
+    <button class="button" type="button" data-drive-stop>{s.exit}</button>
   </div>
-  <p class="near" data-near hidden>{s.near} <b></b> <a href="#">{s.open}</a></p>
+  <p class="near" data-near hidden>
+    <span>{s.near} <b></b></span>
+    <button class="button primary" type="button" data-read>{s.open}<kbd aria-hidden="true">E</kbd></button>
+  </p>
   <dl>
     <div><dt>{s.leaks}</dt><dd data-found>0 / 3</dd></div>
     <div><dt>{s.map}</dt><dd data-explored>%0</dd></div>
   </dl>
   <p class="visually-hidden" aria-live="polite" data-news></p>
   <div class="pad" data-pad aria-hidden="true"><i></i></div>
+  <div class="reader" data-reader hidden role="dialog">
+    <div class="text" data-text tabindex="-1"></div>
+    <p class="bar"><button class="button primary" type="button" data-read-stop>{s.resume}<kbd aria-hidden="true">E</kbd></button></p>
+  </div>
 </div>
+<slot />
 
 <script>
+  import type { SceneName } from '../world/route';
+  import type { DriveDetail } from '../world/scene';
   import { state, touch } from '../world/state';
+  import { drivePlanned, loadTrip, planDrive } from '../world/trip';
 
   const root = document.documentElement;
-  const hud = document.querySelector<HTMLElement>('[data-hud]')!;
-  const start = document.querySelector<HTMLButtonElement>('[data-drive-start]')!;
-  const stop = hud.querySelector<HTMLButtonElement>('[data-drive-stop]')!;
-  const near = hud.querySelector<HTMLElement>('[data-near]')!;
-  const places = JSON.parse(hud.dataset.places!) as Record<string, { title: string; href: string }>;
-  const page = [document.querySelector('header')!, document.querySelector('footer')!, ...document.querySelectorAll('main > section, main > div:not([data-hud]):not(.world)')];
+  const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const hud = find('[data-hud]');
+  const start = find('[data-drive-start]');
+  const again = find('[data-drive-again]');
+  const near = find('[data-near]');
+  const reader = find('[data-reader]');
+  const text = find('[data-text]');
+  const news = find('[data-news]');
+  const places = JSON.parse(hud.dataset.places!) as Record<string, string>;
+  const page = [find('header'), find('footer'), ...document.querySelectorAll('main > section, main > div:not([data-hud]):not(.world)')];
   const percent = new Intl.NumberFormat(root.lang, { style: 'percent' });
+  const section = (name: SceneName) => find(`[data-scene~="${name}"]`);
 
-  const ready = () => (start.hidden = root.dataset.world !== 'on');
-  new MutationObserver(ready).observe(root, { attributeFilter: ['data-world'] });
-  ready();
+  /** The place next to the robot. */
+  let nearest: SceneName = 'home';
+  let shown: SceneName | null = null;
+  let found = 0;
+
+  // ---- Start and stop ----
+  /** The first button scrolls away with the page; the second one takes over from there. */
+  let startInView = true;
+  const buttons = () => {
+    const ready = root.dataset.world === 'on';
+    start.hidden = !ready;
+    again.hidden = !ready || state.driving || startInView;
+  };
+  const rename = () => (start.textContent = again.textContent = hud.dataset.resume!);
 
   const set = (driving: boolean) => {
+    if (driving === state.driving) return;
+    if (!driving) read(null);
     state.driving = driving;
     root.toggleAttribute('data-driving', driving);
     for (const part of page) part.toggleAttribute('inert', driving);
     hud.hidden = !driving;
-    (driving ? stop : start).focus({ preventScroll: true });
+    if (driving) hud.focus({ preventScroll: true });
+    else {
+      // The page opens at the place the robot has reached.
+      if (nearest === 'home') scrollTo({ top: 0, behavior: 'instant' });
+      else section(nearest).scrollIntoView({ behavior: 'instant' });
+      rename();
+      const box = start.getBoundingClientRect();
+      startInView = box.bottom > 0 && box.top < innerHeight;
+    }
+    buttons();
+    if (!driving) (startInView ? start : again).focus({ preventScroll: true });
     touch();
   };
-  start.addEventListener('click', () => set(true));
-  stop.addEventListener('click', () => set(false));
-  window.addEventListener('keydown', (event) => event.key === 'Escape' && state.driving && set(false));
-  near.querySelector('a')!.addEventListener('click', () => set(false));
+  new IntersectionObserver(([entry]) => {
+    // The button has no size before the world is ready.
+    if (!start.hidden) startInView = entry.isIntersecting;
+    buttons();
+  }).observe(start.closest('section')!.querySelector('.actions')!);
 
-  let shown = '';
-  let found = 0;
+  // ---- Reading about a place ----
+  /** The section's own text moves into the panel and back, so its demo keeps working. */
+  let borrowed: { copy: HTMLElement; home: HTMLElement } | null = null;
+
+  function read(name: SceneName | null): void {
+    if (borrowed) {
+      borrowed.home.append(borrowed.copy);
+      borrowed.home.style.minHeight = '';
+      borrowed = null;
+    }
+    state.reading = name;
+    hud.toggleAttribute('data-reading', Boolean(name));
+    reader.hidden = !name;
+    text.replaceChildren();
+    if (!name) {
+      hud.focus({ preventScroll: true });
+      return;
+    }
+    const home = section(name);
+    const copy = home.querySelector<HTMLElement>('.copy')!;
+    home.style.minHeight = `${home.offsetHeight}px`;
+    borrowed = { copy, home };
+    text.append(copy);
+    const study = document.querySelector<HTMLTemplateElement>(`template[data-study="${name}"]`);
+    if (study) text.append(study.content.cloneNode(true));
+    reader.dataset.side = home.dataset.side;
+    reader.setAttribute('aria-label', places[name]);
+    text.scrollTop = 0;
+    text.focus({ preventScroll: true });
+  }
+
+  // The case study is already in the panel, so its link leads down to it.
+  text.addEventListener('click', (event) => {
+    const link = (event.target as HTMLElement).closest('a[data-case]');
+    const study = text.querySelector('.study');
+    if (!link || !study || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    study.scrollIntoView({ behavior: state.still ? 'instant' : 'smooth' });
+  });
+
+  start.addEventListener('click', () => set(true));
+  again.addEventListener('click', () => set(true));
+  find('[data-drive-stop]').addEventListener('click', () => set(false));
+  find('[data-read]').addEventListener('click', () => read(shown));
+  find('[data-read-stop]').addEventListener('click', () => read(null));
+  window.addEventListener('keydown', (event) => {
+    if (!state.driving || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape') state.reading ? read(null) : set(false);
+    else if (event.code === 'KeyE') read(state.reading ? null : shown);
+  });
+
+  // ---- News from the drive ----
   window.addEventListener('world:drive', (event) => {
-    const { detail } = event as CustomEvent<{ found: number; total: number; near: string; explored: number }>;
-    hud.querySelector('[data-found]')!.textContent = `${detail.found} / ${detail.total}`;
-    hud.querySelector('[data-explored]')!.textContent = percent.format(detail.explored);
+    const { detail } = event as CustomEvent<DriveDetail>;
+    nearest = detail.nearest;
+    find('[data-found]').textContent = `${detail.found} / ${detail.total}`;
+    find('[data-explored]').textContent = percent.format(detail.explored);
     if (detail.found !== found) {
       found = detail.found;
       if (found === detail.total) {
-        hud.querySelector('.help')!.textContent = hud.dataset.done!;
-        hud.querySelector('[data-news]')!.textContent = hud.dataset.done!;
+        const help = hud.querySelector<HTMLElement>('.help')!;
+        help.textContent = news.textContent = hud.dataset.done!;
+        help.dataset.last = '';
       }
     }
-    if (detail.near === shown) return;
-    shown = detail.near;
-    const place = places[shown];
+    const place = detail.close && places[nearest] ? nearest : null;
+    if (place === shown) return;
+    shown = place;
     near.hidden = !place;
-    if (!place) return;
-    near.querySelector('b')!.textContent = place.title;
-    near.querySelector('a')!.href = place.href;
+    if (place) near.querySelector('b')!.textContent = places[place];
+    if (place && found < detail.total) news.textContent = near.querySelector('span')!.textContent;
   });
+
+  // ---- Coming back from another page ----
+  if (loadTrip()) rename();
+  const planned = drivePlanned();
+  const ready = () => {
+    buttons();
+    if (root.dataset.world !== 'on') return;
+    observer.disconnect();
+    if (planned) set(true);
+  };
+  const observer = new MutationObserver(ready);
+  observer.observe(root, { attributeFilter: ['data-world'] });
+  ready();
+  window.addEventListener('pagehide', () => state.driving && planDrive('left'));
+  window.addEventListener('pageshow', (event) => event.persisted && planDrive(null));
 </script>
 
 <style>
@@ -88,8 +199,15 @@ const s = ui[lang].drive;
     padding: 1.25rem var(--gutter) 1.75rem;
     pointer-events: none;
   }
-  .hud :is(button, a, .pad) {
+  .hud:focus,
+  .text:focus {
+    outline: none;
+  }
+  .hud :is(button, .pad, .reader) {
     pointer-events: auto;
+  }
+  .hud[data-reading] > :not(.reader, .visually-hidden) {
+    visibility: hidden;
   }
   .top {
     display: flex;
@@ -113,8 +231,71 @@ const s = ui[lang].drive;
   .button {
     flex: none;
   }
-  .near {
+  .top .button {
+    margin-left: auto;
+  }
+  .top .button:not(:hover) {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+  .near:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.25rem;
     margin: 0.75rem auto auto 0;
+  }
+  kbd {
+    padding: 0.1rem 0.45rem;
+    border: 2px solid currentColor;
+    border-radius: 0.35rem;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: 1.2;
+  }
+
+  .reader {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+  }
+  .reader[data-side='left'] {
+    inset: 0 auto 0 0;
+    width: min(42rem, 47vw);
+  }
+  .reader[data-side='right'] {
+    inset: 0 0 0 auto;
+    width: min(42rem, 47vw);
+  }
+  .reader[data-side='center'] {
+    inset: auto 0 0;
+    max-height: 48svh;
+  }
+  .text {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2.5rem var(--gutter);
+  }
+  .text > :global(.copy) {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    background: none;
+  }
+  .text > :global(.copy > :is(h2, h3)) {
+    font-size: clamp(1.9rem, 1.2rem + 1.7vw, 2.8rem);
+    white-space: normal;
+  }
+  .text > :global(.study) {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 2px solid var(--line);
+  }
+  .bar {
+    padding: 0.9rem var(--gutter);
+    border-top: 2px solid var(--line);
   }
   dl {
     display: flex;
@@ -137,8 +318,20 @@ const s = ui[lang].drive;
   .touch {
     display: none;
   }
+  @media (max-width: 56.24rem) {
+    .reader:is([data-side='left'], [data-side='right'], [data-side='center']) {
+      inset: auto 0 0;
+      width: auto;
+      height: 58svh;
+      max-height: none;
+    }
+    .text {
+      padding-block: 1.5rem;
+    }
+  }
   @media (pointer: coarse) {
-    .keys {
+    .keys,
+    kbd {
       display: none;
     }
     .touch {
@@ -167,6 +360,16 @@ const s = ui[lang].drive;
   @media (max-width: 35rem) {
     .help {
       font-size: 0.95rem;
+    }
+    /* No room for both: the place matters more than the instructions. */
+    .hud:has(.near:not([hidden])) .help:not([data-last]) {
+      display: none;
+    }
+    .near:not([hidden]) {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
+      line-height: 1.35;
     }
     dl {
       gap: 1rem;
